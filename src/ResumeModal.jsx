@@ -94,7 +94,7 @@ function ResumeModal({ isOpen, onClose }) {
   const translations = {
     ru: {
       title: 'ЗАПОЛНИТЬ АНКЕТУ',
-      subtitle: 'ОТКРЫТ НАБОР НА СЕЗОН 2026!',
+      subtitle: 'ОТКРЫТ НАБОР НА СЕЗОН 2027!',
       step1Title: 'Заполните анкету',
       step1Desc: 'Введите данные без ошибок',
       step2Title: 'Отправьте анкету',
@@ -148,7 +148,7 @@ function ResumeModal({ isOpen, onClose }) {
     },
     en: {
       title: 'FILL OUT THE FORM',
-      subtitle: 'RECRUITMENT FOR SEASON 2026 IS OPEN!',
+      subtitle: 'RECRUITMENT FOR SEASON 2027 IS OPEN!',
       step1Title: 'Fill out the form',
       step1Desc: 'Enter data without errors',
       step2Title: 'Submit the form',

@@ -174,7 +174,7 @@ function Hero() {
               className="hero-announcement"
               variants={itemVariants}
             >
-              ОТКРЫТ НАБОР НА СЕЗОН 2026!
+              ОТКРЫТ НАБОР НА СЕЗОН 2027!
             </motion.p>
             <motion.button 
               className="hero-cta-btn"
