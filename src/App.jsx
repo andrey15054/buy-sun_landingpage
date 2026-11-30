@@ -12,11 +12,13 @@ import PriceSplit from './PriceSplit'
 import Faq from './Faq'
 import Vacancies from './Vacancies'
 import Footer from './Footer'
+import StickyBar from './StickyBar'
 import './App.css'
 
 function App() {
   return (
     <div className="app">
+      <StickyBar />
       <Hero />
       <Section2 />
       <Section3 />

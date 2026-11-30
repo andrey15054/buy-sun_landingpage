@@ -8,7 +8,7 @@ const VACANCIES = POSITIONS.filter(([code]) => code !== 'other')
 
 function Vacancies() {
   return (
-    <section className="vacancies" aria-labelledby="vacancies-title">
+    <section id="vacancies" className="vacancies" aria-labelledby="vacancies-title">
       <div className="vacancies-container">
         <h2 id="vacancies-title" className="vacancies-title">Вакансии</h2>
         <p className="vacancies-lead">Работа в отелях Турции. Нужную вакансию выберите в анкете.</p>

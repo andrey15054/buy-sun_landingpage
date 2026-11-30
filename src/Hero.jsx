@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import ContactModal from './ContactModal'
@@ -9,6 +9,13 @@ import './Hero.css'
 function Hero() {
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false)
+
+  // The button in the sticky bar (StickyBar.jsx) opens the same form
+  useEffect(() => {
+    const open = () => setIsResumeModalOpen(true)
+    window.addEventListener('buysun:open-resume', open)
+    return () => window.removeEventListener('buysun:open-resume', open)
+  }, [])
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {

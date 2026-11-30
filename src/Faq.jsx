@@ -35,7 +35,7 @@ const structuredData = JSON.stringify({
 
 function Faq() {
   return (
-    <section className="faq" aria-labelledby="faq-title">
+    <section id="faq" className="faq" aria-labelledby="faq-title">
       <div className="faq-container">
         <h2 id="faq-title" className="faq-title">Вопросы и ответы</h2>
         <div className="faq-list">

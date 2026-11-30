@@ -38,7 +38,7 @@ function Section4() {
   }
 
   return (
-    <section className="section4">
+    <section id="tariffs" className="section4">
       <div className="section4-container">
         {/* Тарифы Section */}
         <motion.div 
