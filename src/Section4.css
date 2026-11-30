@@ -91,6 +91,70 @@
   opacity: 0.95;
 }
 
+.section4-lead {
+  text-align: center;
+  color: #555;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  margin: calc(-1 * clamp(2rem, 4vw, 3.5rem)) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+/* «Опытным кандидатам»: highlighted with a badge */
+.tariff-card--accent {
+  background: linear-gradient(160deg, #00a2ff 0%, #0060b0 100%);
+  box-shadow: 0 12px 32px rgba(0, 144, 255, 0.35);
+  position: relative;
+}
+
+.tariff-card--accent::before {
+  content: 'Выгодно';
+  position: absolute;
+  top: clamp(1rem, 2vw, 1.5rem);
+  right: clamp(1rem, 2vw, 1.5rem);
+  background: #fff;
+  color: #0077cc;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* «Другие страны»: white card with a button to the form */
+.tariff-card--other {
+  background: #fff;
+  color: #000;
+  border: 2px solid #0090FF;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  cursor: default;
+}
+
+.tariff-card--other .tariff-client-type {
+  color: #555;
+}
+
+.tariff-price--text {
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  color: #0090FF;
+}
+
+.tariff-btn {
+  margin-top: auto;
+  align-self: stretch;
+  padding: 0.9rem 1.5rem;
+  background: #0090FF;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.tariff-btn:hover {
+  background: #0077CC;
+  transform: translateY(-2px);
+}
+
 /* Что включено Section */
 .section4-included {
   width: 100%;
