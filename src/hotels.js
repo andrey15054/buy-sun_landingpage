@@ -1,0 +1,25 @@
+// Partner hotels by region, from the BUY SUN presentation
+// «BUYSUN_ОТЕЛИ_КРУПНЫЕ_РЕГИОНЫ_БЕЗ_ДРУГИХ.pptx». Shown in the block under the
+// figures (Section8.jsx). Add or remove a hotel here.
+export const HOTEL_REGIONS = [
+  { region: 'Белек', hotels: ['Maxx Royal Belek Golf Resort', 'Voyage Belek Golf & Spa', 'Rixos Park Belek', 'Rixos Premium Belek', 'Ela Excellence Resort Belek', 'TUI Magic Life Masmavi', 'Asteria Family Resort Belek', 'Selectum Family Resort Belek', 'Selectum Noa Belek', 'Papillon Zeugma Relaxury', 'Regnum Carya', 'Ethno Belek', 'Güral Premier Belek', 'Sirene Belek Hotel', 'Susesi Luxury Resort', 'Titanic Deluxe Golf Belek', 'Cullinan Belek', 'Limak Atlantis Deluxe Hotel', 'Limak Arcadia Sport Resort', 'Cornelia Diamond Golf Resort & Spa', 'Xanadu Resort Hotel', 'Belconti Resort Hotel', 'BELLİS', 'Hilton Antalya Golf Resort', 'Jacaranda Luxury Resort', 'Kaya Hotels'] },
+  { region: 'Лара / Кунду', hotels: ['Voyage Kundu', 'Limak Lara Deluxe Hotel & Resort', 'Lara Barut Collection', 'Delphin BE Grand Resort', 'Delphin Imperial Lara', 'Delphin Diva Premiere', 'Delphin Palace', 'Kremlin Palace', 'Trendy Lara', 'Aska Lara Resort & Spa', 'Miracle Resort Hotel', 'Ramada Resort by Wyndham Lara', 'Titanic Beach Lara'] },
+  { region: 'Кемер', hotels: ['Maxx Royal Kemer Resort', 'Rixos Premium Tekirova', 'Limak Limra Hotel & Resort', 'Seven Seas Hotel Life', 'NG Phaselis Bay', 'LIU Resorts', 'Balmy Beach Resort Kemer', 'Club Phaselis Rose', 'Corendon Playa Kemer', 'Dosinia Luxury Resort', 'Fame Residence Kemer & Spa', 'Güral Premier Tekirova', 'Gravel Hotels', 'Martı Myra', 'Sailor\'s Beach Club', 'Swandor Hotels & Resorts — 3 Hotels', 'UK Hotel Kiris', 'Zena Resort Hotel', 'Rixos Sungate', 'The Norm Oriental'] },
+  { region: 'Сиде', hotels: ['Blue Side Hotel', 'Xanthe Resort Hotel', 'The Sense Deluxe Hotel', 'Voyage Sorgun', 'Paloma Finesse Side', 'Paloma Orenda', 'Paloma Oceana', 'Paloma Perissia', 'Paloma Sencia', 'Paloma Grida', 'Acanthus Cennet Barut Collection', 'Ali Bey Club Manavgat', 'Ali Bey Resort Sorgun', 'Trendy Palm Beach', 'Trendy Perge Resort & Suites', 'Trendy Side Beach', 'Trendy Hotel Aspendos Beach', 'Seashell Resort & Spa', 'Seashell Vega Hotel', 'Side Star Elegance', 'Side Star Resort', 'Side Star Beach', 'Side Star Park', 'AQI Pegasos World', 'Selectum Family Comfort Side', 'Selectum Family Resort Side', 'Adalya Hotels', 'Bosphorus Sorgun Hotel', 'Defne Star Hotel', 'Kamelya Collection Exclusive Hotels', 'Starlight Resort Hotel', 'Sunrise Queen Luxury Resort & Spa', 'Victory Hotels'] },
+  { region: 'Аланья', hotels: ['Delphin Botanik Hotel', 'Delphin Deluxe Resort', 'Delphin Platinum', 'Galeri Resort Hotel', 'Lonicera World Resort & Spa', 'Lumos Deluxe Resort Hotel', 'Numa Bay Exclusive Hotel', 'Numa Konaktepe Hotel'] },
+  { region: 'Бодрум', hotels: ['Maxx Royal Bodrum Resort', 'Caja by Maxx Royal', 'Voyage Torba', 'Parkim Ayaz Hotel', 'XO Cape Arinna Resort', 'Rixos Premium Bodrum', 'Bodrum Park Resort', 'Petunya Beach Resort', 'Bodrum Beach Resort', 'METT Hotel & Beach Resort Bodrum', 'Selectum Collection Bodrum', 'The Norm Collection Door\'a', 'Yalıkavak Marina', 'G Beyond Residences & Villas', 'Vista Premier Hotel', 'Susona Bodrum, LXR Hotels & Resorts', 'Titanic Luxury Collection Bodrum', 'Vogue Hotel Supreme Bodrum', 'Başka Resort'] },
+  { region: 'Фетхие / Мармарис', hotels: ['Leonia Hotels Fethiye', 'Rixos Premium Göcek', 'Liberty Fabay', 'Fethiye Mermer Hotel', 'Green Nature Resort & Spa', 'Liberty Lykia', 'Liberty Signa'] },
+  { region: 'Измир / Алачаты', hotels: ['Biblos Resort Alacati', 'Paloma Pasha', 'Paloma Club Marvy', 'Marvida Hotel'] },
+  { region: 'Дидим', hotels: ['Akra Didim', 'Anda Barut Collection', 'Aquasis Deluxe Resort & Spa', 'Garden of Sun Hotel', 'Laur Hotels Experience & Elegance', 'Mutlu Hotel'] },
+  { region: 'Стамбул', hotels: ['Limak Eurasia Luxury Hotel', 'JW Marriott Hotel Istanbul Marmara Sea', 'Fraser Place Anthill Istanbul', 'Aliee Istanbul', 'Mola İstanbul', 'Rixos Tersane'] },
+  { region: 'Анталья (город)', hotels: ['Konşüt Hotel', 'ALİ ŞEKER', 'Anelik Hotel', 'Crystal Hotels — 14 Hotels', 'Granada Luxury Hotels', 'Hunza Hotel', 'İbrahim Sert Hotel', 'Jacco Hotel', 'Kerim Aslan Hotel', 'NG Hotels — 4 Hotels', 'Ocean Spa Hotel', 'Orange County Hotels — 3 Hotels', 'Rizom Beach Hotel Kumluca', 'Romanya Spa Hotel', 'Serenity Hotel', 'Sheraton Hotel', 'Yes Otelcilik'] },
+  { region: 'Северный Кипр', hotels: ['Limak Cyprus Deluxe Hotel', 'Arkin Palm Beach Hotel', 'Concorde Luxury Resort'] },
+  { region: 'Мерсин', hotels: ['BN Hotel Thermal & Wellness', 'Ulu Resort Hotel'] },
+  { region: 'Анкара', hotels: ['Bilkent Hotel & Conference Center Ankara'] },
+  { region: 'Трабзон', hotels: ['DoubleTree by Hilton Trabzon'] },
+  { region: 'Ялова', hotels: ['Limak Thermal Boutique Hotel'] },
+  { region: 'Кютахья', hotels: ['İncirliova / İnci Hotel Kütahya'] },
+  { region: 'Чанаккале', hotels: ['Rizom Çanakkale'] },
+  { region: 'Адана', hotels: ['Sheraton Grand Adana'] },
+  { region: 'Афьонкарахисар', hotels: ['Sinnada Resort & Thermaland'] },
+]
