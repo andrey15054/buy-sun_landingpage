@@ -2,28 +2,45 @@ import { motion } from 'framer-motion'
 import { HOTEL_REGIONS } from './hotels'
 import './Section8.css'
 
-// Partner hotels: two running lines with the best-known hotel brands, the
-// regions with hotel counts and, behind a button, the full list (hotels.js).
-// The brands are written as text: there are no logo images to show yet.
-const BRANDS_TOP = [
-  'MAXX ROYAL', 'RIXOS', 'VOYAGE', 'DELPHIN', 'LIMAK', 'TITANIC', 'PALOMA', 'SELECTUM',
-  'BARUT COLLECTION', 'GÜRAL PREMIER', 'CULLINAN', 'REGNUM CARYA', 'SUSESI', 'KREMLIN PALACE',
-]
-const BRANDS_BOTTOM = [
-  'ELA EXCELLENCE', 'SWANDOR', 'ALI BEY', 'TRENDY', 'SIDE STAR', 'SEASHELL', 'CORNELIA', 'XANADU',
-  'PAPILLON', 'HILTON', 'JW MARRIOTT', 'SHERATON', 'CONCORDE', 'CORENDON', 'LIBERTY', 'THE NORM',
+// Partner hotels: a running line with logos of the premium hotels, the regions
+// with hotel counts and, behind a button, the full list (hotels.js).
+// Logos (public/hotels/) are from the hotels' own websites; on the dark line
+// they are all shown white (Section8.css), whatever their original colour.
+const PREMIUM = [
+  { name: 'Maxx Royal', logo: '/hotels/maxx-royal.svg' },
+  { name: 'Regnum Carya', logo: '/hotels/regnum-carya.svg' },
+  { name: 'Cullinan', logo: '/hotels/cullinan.svg' },
+  { name: 'Titanic Hotels', logo: '/hotels/titanic.svg' },
+  { name: 'Susesi Luxury Resort', logo: '/hotels/susesi.svg' },
+  { name: 'Güral Premier', logo: '/hotels/gural-premier.png' },
+  { name: 'Delphin Hotels', logo: '/hotels/delphin.png' },
+  { name: 'Limak Hotels', logo: '/hotels/limak.svg' },
+  { name: 'Paloma Hotels', logo: '/hotels/paloma.png' },
+  { name: 'Papillon Hotels', logo: '/hotels/papillon.png' },
+  { name: 'Cornelia', logo: '/hotels/cornelia.svg' },
 ]
 
 const total = HOTEL_REGIONS.reduce((sum, r) => sum + r.hotels.length, 0)
 
-function Marquee({ items, reverse }) {
+function LogoMarquee() {
   // The list is repeated twice: the line moves by half its length and starts over
   return (
-    <div className={`s8-marquee${reverse ? ' s8-marquee--reverse' : ''}`} aria-hidden="true">
-      <div className="s8-track">
-        {[...items, ...items].map((name, i) => (
-          <span key={i} className={`s8-brand s8-brand--${i % 3}`}>{name}</span>
-        ))}
+    <div className="s8-band">
+      <p className="s8-band-label">Премиальные отели</p>
+      <div className="s8-marquee">
+        <div className="s8-track">
+          {[...PREMIUM, ...PREMIUM].map((h, i) => (
+            <img
+              key={i}
+              src={h.logo}
+              alt={i < PREMIUM.length ? h.name : ''}
+              aria-hidden={i >= PREMIUM.length}
+              className="s8-logo"
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -45,8 +62,7 @@ function Section8() {
         </p>
       </motion.div>
 
-      <Marquee items={BRANDS_TOP} />
-      <Marquee items={BRANDS_BOTTOM} reverse />
+      <LogoMarquee />
 
       <div className="s8-container">
         <ul className="s8-regions">

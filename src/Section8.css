@@ -25,11 +25,25 @@
   font-size: clamp(1rem, 1.6vw, 1.25rem);
 }
 
-/* Running lines of hotel brands */
+/* Dark line with premium hotel logos */
+.s8-band {
+  background: linear-gradient(180deg, #0b1a2b 0%, #08121e 100%);
+  padding: clamp(22px, 2.6vw, 36px) 0 clamp(26px, 3vw, 40px);
+}
+
+.s8-band-label {
+  margin: 0 0 clamp(14px, 1.6vw, 22px);
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
 .s8-marquee {
   position: relative;
   overflow: hidden;
-  padding: clamp(10px, 1.2vw, 16px) 0;
   /* the edges fade out */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
@@ -37,46 +51,32 @@
 
 .s8-track {
   display: flex;
+  align-items: center;
   width: max-content;
-  gap: clamp(12px, 1.4vw, 20px);
-  animation: s8-scroll 60s linear infinite;
-}
-
-.s8-marquee--reverse .s8-track {
-  animation-direction: reverse;
-  animation-duration: 70s;
+  animation: s8-scroll 45s linear infinite;
 }
 
 .s8-marquee:hover .s8-track {
   animation-play-state: paused;
 }
 
-.s8-brand {
+.s8-logo {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  height: clamp(64px, 6vw, 92px);
-  padding: 0 clamp(22px, 2.4vw, 40px);
-  border-radius: 18px;
-  background: #f5f8fb;
-  border: 1px solid #e3e9ef;
-  color: #0b2236;
-  font-size: clamp(1rem, 1.5vw, 1.4rem);
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-  transition: background 0.25s, color 0.25s, border-color 0.25s;
+  height: clamp(40px, 4.2vw, 64px);
+  width: auto;
+  max-width: clamp(140px, 14vw, 220px);
+  object-fit: contain;
+  /* the margin, not gap: then half the track is exactly one copy of the list */
+  margin-right: clamp(48px, 5vw, 88px);
+  /* every logo white, whatever its colours */
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+  transition: opacity 0.25s;
 }
 
-.s8-brand:hover {
-  background: #0090FF;
-  border-color: #0090FF;
-  color: #fff;
+.s8-logo:hover {
+  opacity: 1;
 }
-
-/* Three letter styles so the line looks like a row of different logos */
-.s8-brand--0 { font-weight: 800; }
-.s8-brand--1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: 0.24em; }
-.s8-brand--2 { font-weight: 300; letter-spacing: 0.3em; }
 
 @keyframes s8-scroll {
   from { transform: translateX(0); }
@@ -193,13 +193,13 @@
 }
 
 @media (max-width: 768px) {
-  .s8-brand {
-    height: 56px;
-    border-radius: 14px;
+  .s8-logo {
+    height: 34px;
+    max-width: 130px;
+    margin-right: 40px;
   }
 
-  .s8-track { animation-duration: 40s; }
-  .s8-marquee--reverse .s8-track { animation-duration: 46s; }
+  .s8-track { animation-duration: 30s; }
 
   .s8-region { font-size: 14px; }
 }
