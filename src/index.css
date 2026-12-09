@@ -66,3 +66,8 @@ button, a {
   justify-content: center;
   touch-action: manipulation;
 }
+/* The header is always on screen (StickyBar): menu links stop below it */
+section[id],
+#included {
+  scroll-margin-top: 72px;
+}

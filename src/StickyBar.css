@@ -8,14 +8,6 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  transform: translateY(-100%);
-  transition: transform 0.3s ease;
-  visibility: hidden;
-}
-
-.sticky-bar--visible {
-  transform: translateY(0);
-  visibility: visible;
 }
 
 .sticky-bar-inner {

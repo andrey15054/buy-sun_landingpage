@@ -21,15 +21,15 @@ const TARIFFS = [
 ]
 
 const INCLUDED = [
-  ['/s4-1.png', 'Сертификаты и благодарственные письма'],
-  ['/s4-2.png', 'Постоянный русскоязычный куратор в Турции'],
-  ['/s4-3.png', 'Собеседование в Алматы и в Астане'],
-  ['/s4-4.png', 'Организация проживания и подбор отеля от работодателя в Турции'],
-  ['/s4-5.png', 'Консультация по всем вопросам трудоустройства и жилья'],
-  ['/s4-6.png', 'Юридическая поддержка в оформлении рабочей визы'],
-  ['/s4-7.png', 'Составление профессионального резюме'],
-  ['/s4-8.png', 'Тренинги и подготовка к вылету от наших специалистов'],
-  ['/s4-1.png', 'Тур на двоих на 7 дней с проживанием: Каппадокия, Памуккале, Каш, Капуташ, Демре, Мира, Кекова, Анталья'],
+  ['/s4-2.png', 'Куратор в Турции', 'Постоянный русскоязычный менеджер-куратор рядом весь сезон'],
+  ['/s4-3.png', 'Живые собеседования', 'Встречи с работодателями в Алматы и Астане'],
+  ['/s4-7.png', 'Резюме и портфолио', 'Составим профессиональное резюме, которое заметят отели'],
+  ['/s4-6.png', 'Рабочая виза', 'Юридическая поддержка при оформлении документов и визы'],
+  ['/s4-4.png', 'Подбор отеля', 'Организация проживания и подбор отеля от работодателя'],
+  ['/s4-8.png', 'Тренинги', 'Подготовка к собеседованию и к вылету от наших специалистов'],
+  ['/s4-5.png', 'Консультации', 'Ответим на любые вопросы о работе и жилье в любое время'],
+  ['/s4-1.png', 'Сертификаты', 'Рекомендательные и благодарственные письма от работодателя'],
+  ['/s4-1.png', 'Тур на 7 дней', 'Путёвка на двоих: Каппадокия, Памуккале, Каш, Капуташ, Демре, Мира, Кекова, Анталья'],
 ]
 
 function Section4() {
@@ -130,38 +130,37 @@ function Section4() {
         </motion.div>
 
         {/* Что включено Section */}
-        <motion.div
-          className="section4-included"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
+        <div id="included" className="section4-included">
           <motion.h2
             className="section4-title"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-100px' }}
             variants={titleVariants}
           >
             Что включено?
           </motion.h2>
-          <motion.div
-            className="included-grid"
-            variants={containerVariants}
-          >
-            {INCLUDED.map(([icon, text]) => (
+          <div className="included-grid">
+            {INCLUDED.map(([icon, title, text], i) => (
               <motion.div
-                key={text}
+                key={title}
                 className="included-card"
-                variants={itemVariants}
-                whileHover={{ y: -5 }}
-                transition={{ duration: 0.3 }}
+                initial={{ opacity: 0, y: 40, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.5, delay: (i % 3) * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -8 }}
               >
-                <div className="included-icon">
-                  <img src={icon} alt={text} loading="lazy" />
+                <span className="included-num">{String(i + 1).padStart(2, '0')}</span>
+                <div className="included-icon" style={{ animationDelay: `${i * 0.4}s` }}>
+                  <img src={icon} alt={title} loading="lazy" />
                 </div>
+                <div className="included-title">{title}</div>
                 <div className="included-text">{text}</div>
               </motion.div>
             ))}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
       {/* Rendered in <body>: the page is shrunk with transform on laptops (see Hero.jsx) */}
       {createPortal(

@@ -32,7 +32,7 @@ function Section5() {
     {
       number: 6,
       icon: '/s5-6.png',
-      text: 'Заработная плата 750-1200$ США'
+      text: 'Заработная плата от 800 $ в месяц'
     },
     {
       number: 7,
@@ -94,7 +94,7 @@ function Section5() {
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
         >
-          <h2 className="section5-title">Работодатель представляет</h2>
+          <h2 className="section5-title">Работодатель предоставляет</h2>
         </motion.div>
         <motion.div 
           className="section5-cards"

@@ -56,9 +56,9 @@ function Section8() {
         viewport={{ once: true, margin: '-100px' }}
         transition={{ duration: 0.6 }}
       >
-        <h2 id="s8-title" className="s8-title">Отели-партнёры в Турции</h2>
+        <h2 id="s8-title" className="s8-title">Отели-партнёры</h2>
         <p className="s8-subtitle">
-          {total} отель в {HOTEL_REGIONS.length} регионах: от Белека и Кемера до Бодрума и Стамбула
+          250+ отелей-партнёров в Турции и Персидском заливе. Ниже — {total} отель по {HOTEL_REGIONS.length} регионам Турции
         </p>
       </motion.div>
 

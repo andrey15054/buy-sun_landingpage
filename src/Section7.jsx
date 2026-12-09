@@ -42,8 +42,8 @@ function Section7() {
             whileHover={{ scale: 1.1, y: -10 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="stat-number">100+</div>
-            <div className="stat-label">партнеров</div>
+            <div className="stat-number">250+</div>
+            <div className="stat-label">отелей-партнёров</div>
           </motion.div>
           <motion.div 
             className="stat-item"
@@ -51,7 +51,7 @@ function Section7() {
             whileHover={{ scale: 1.1, y: -10 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="stat-number">2000+</div>
+            <div className="stat-number">3000+</div>
             <div className="stat-label">клиентов</div>
           </motion.div>
           <motion.div 
@@ -60,8 +60,8 @@ function Section7() {
             whileHover={{ scale: 1.1, y: -10 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="stat-number">5 лет</div>
-            <div className="stat-label">с 2020 года</div>
+            <div className="stat-number">6 лет</div>
+            <div className="stat-label">в сфере трудоустройства</div>
           </motion.div>
         </motion.div>
       </div>
