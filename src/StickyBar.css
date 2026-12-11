@@ -20,14 +20,27 @@
   gap: 1rem;
 }
 
+/* logo on a white rounded tile (the logo has a white background) */
 .sticky-bar-brand {
-  background: none;
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: #fff;
   border: none;
-  color: #fff;
-  font-weight: 900;
-  letter-spacing: 0.15rem;
-  font-size: 1.2rem;
+  border-radius: 10px;
   cursor: pointer;
+}
+
+.sticky-bar-brand img {
+  display: block;
+  height: 38px;
+  width: auto;
+}
+
+@media (max-width: 768px) {
+  .sticky-bar-brand img {
+    height: 32px;
+  }
 }
 
 .sticky-bar-nav {

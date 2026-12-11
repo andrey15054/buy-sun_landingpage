@@ -14,7 +14,7 @@ export const CONTACTS = {
   instagramReserve: 'https://www.instagram.com/buysun.kz/',
   // Offices in the «Сделаем вашу мечту реальностью!» block
   offices: [
-    { city: 'Алматы', address: 'БЦ Кунаев, 3 этаж, 311 офис' },
+    { city: 'Алматы', address: 'БЦ Кунаев, 3 этаж, 316 офис' },
   ],
 }
 

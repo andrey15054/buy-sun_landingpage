@@ -1,7 +1,8 @@
 .section4 {
   width: 100%;
   background-color: #f5f5f5;
-  padding-top: clamp(6rem, 12vw, 12rem) !important;
+  /* smaller gap after «Вакансии» */
+  padding-top: clamp(2rem, 4vw, 3.5rem) !important;
   padding-bottom: clamp(6rem, 12vw, 12rem) !important;
   padding-left: clamp(2rem, 5vw, 4rem);
   padding-right: clamp(2rem, 5vw, 4rem);
@@ -20,7 +21,7 @@
   display: flex;
   flex-direction: column;
   gap: clamp(4rem, 8vw, 8rem);
-  padding-top: clamp(2rem, 4vw, 4rem);
+  padding-top: 0;
   padding-bottom: clamp(2rem, 4vw, 4rem);
 }
 
