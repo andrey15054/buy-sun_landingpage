@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import ContactModal from './ContactModal'
+import Section2 from './Section2'
 import './Section4.css'
 
 // «Тарифы». Prices are for citizens of Kazakhstan; for other countries the
@@ -144,6 +145,9 @@ function Section4() {
           >
             Что включено?
           </motion.h2>
+          <div className="included-trust">
+            <Section2 embedded />
+          </div>
           <div className="included-grid">
             {INCLUDED.flatMap(([icon, title, text], i) => [
               i === TOUR_AFTER && (

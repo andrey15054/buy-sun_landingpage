@@ -441,3 +441,8 @@
     grid-row: auto;
   }
 }
+
+/* «Официально / Поддержка / Гарантия» on top of «Что включено?» */
+.included-trust {
+  margin-bottom: clamp(16px, 2vw, 28px);
+}
