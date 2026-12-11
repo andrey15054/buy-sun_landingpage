@@ -4,9 +4,9 @@
 export const CONTACTS = {
   email: 'buysun.kz@mail.ru',
   // As shown in the «Телефон» block, one line each
-  phones: ['+77777599489', '+77026677171'],
+  phones: ['+77777599489'],
   // Number the WhatsApp buttons open: digits only, country code first, no "+"
-  whatsapp: '77026677171',
+  whatsapp: '77777599489',
   telegram: 'https://t.me/buysunkz',
   tiktok: 'https://www.tiktok.com/@buysun.kz',
   instagram: 'https://www.instagram.com/buysun_company/',
@@ -15,7 +15,6 @@ export const CONTACTS = {
   // Offices in the «Сделаем вашу мечту реальностью!» block
   offices: [
     { city: 'Алматы', address: 'БЦ Кунаев, 3 этаж, 311 офис' },
-    { city: 'Астана', address: 'Кенесары 40, 21 этаж 2100 офис' },
   ],
 }
 
