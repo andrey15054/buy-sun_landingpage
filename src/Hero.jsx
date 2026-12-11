@@ -6,7 +6,7 @@ import ResumeModal from './ResumeModal'
 import './Hero.css'
 
 // Photo on the first screen. Replace the file name here to change it.
-const HERO_PHOTO = '/s3-2.webp'
+const HERO_PHOTO = '/hero-team-2027.webp'
 
 const FACTS = [
   ['250+', 'отелей-партнёров'],
