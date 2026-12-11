@@ -2,7 +2,7 @@
   "name": "buysun-server",
   "version": "1.0.0",
   "private": true,
-  "description": "BUY SUN backend: leads and anketas from buysun.kz, stored in Postgres and sent to Bitrix24 and email",
+  "description": "BUY SUN backend: leads and anketas from buysun.kz, stored in Postgres and sent to amoCRM and email",
   "main": "src/server.js",
   "engines": {
     "node": ">=20"

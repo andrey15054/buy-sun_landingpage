@@ -4,7 +4,7 @@ export const TYPE_LABELS = {
   quick: 'Оставьте заявку',
 }
 
-// Advertising tags in words, as in Bitrix24 and the email
+// Advertising tags in words, as in amoCRM and the email
 export const UTM_LABELS = {
   utm_source: 'Источник рекламы',
   utm_medium: 'Тип рекламы',
@@ -17,6 +17,12 @@ export const formatDate = (iso) => new Date(iso).toLocaleString('ru-RU', {
   timeZone: 'Asia/Almaty', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
 })
 
+const AMO = {
+  sent: ['ok', 'amoCRM'],
+  failed: ['bad', 'Не дошла в amoCRM'],
+  pending: ['wait', 'Отправляется в amoCRM'],
+  skipped: ['off', 'Не отправлялась в amoCRM'],
+}
 const BITRIX = {
   sent: ['ok', 'Битрикс24'],
   failed: ['bad', 'Не дошла в Битрикс24'],
@@ -39,7 +45,10 @@ const DRIVE = {
 
 // Where the lead went: green when delivered, red when it did not reach
 export function DeliveryBadges({ lead, compact = false }) {
-  const items = [[BITRIX, lead.bitrix_status, lead.bitrix_error], [EMAIL, lead.email_status]]
+  const items = [[AMO, lead.amo_status, lead.amo_error]]
+  // Bitrix24 is no longer used: shown only for old leads that went there
+  if (lead.bitrix_status && lead.bitrix_status !== 'skipped') items.push([BITRIX, lead.bitrix_status, lead.bitrix_error])
+  items.push([EMAIL, lead.email_status])
   // Only anketas are copied to Google Drive
   if (lead.type === 'anketa' && lead.drive_status) items.push([DRIVE, lead.drive_status, lead.drive_error])
   return (
