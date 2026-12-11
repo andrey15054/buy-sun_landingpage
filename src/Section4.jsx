@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import ContactModal from './ContactModal'
+import Section2 from './Section2'
 import './Section4.css'
 
 // «Тарифы». Prices are for citizens of Kazakhstan; for other countries the
@@ -29,8 +30,12 @@ const INCLUDED = [
   ['/s4-8.png', 'Тренинги', 'Подготовка к собеседованию и к вылету от наших специалистов'],
   ['/s4-5.png', 'Консультации', 'Ответим на любые вопросы о работе и жилье в любое время'],
   ['/s4-1.png', 'Сертификаты', 'Рекомендательные и благодарственные письма от работодателя'],
-  ['/s4-1.png', 'Тур на 7 дней', 'Путёвка на двоих: Каппадокия, Памуккале, Каш, Капуташ, Демре, Мира, Кекова, Анталья'],
 ]
+
+// The 7-day tour: a big highlighted card, two cards wide (Section4.css)
+const TOUR_ROUTE = ['Каппадокия', 'Памуккале', 'Каш', 'Капуташ', 'Демре', 'Мира', 'Кекова', 'Анталья']
+// The tour card goes after this many ordinary cards, so the grid has no gaps
+const TOUR_AFTER = 7
 
 function Section4() {
   const [isPriceFormOpen, setIsPriceFormOpen] = useState(false)
@@ -140,8 +145,30 @@ function Section4() {
           >
             Что включено?
           </motion.h2>
+          <div className="included-trust">
+            <Section2 embedded />
+          </div>
           <div className="included-grid">
-            {INCLUDED.map(([icon, title, text], i) => (
+            {INCLUDED.flatMap(([icon, title, text], i) => [
+              i === TOUR_AFTER && (
+                <motion.div
+                  key="tour"
+                  className="included-card included-tour"
+                  initial={{ opacity: 0, y: 40, scale: 0.96 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -8 }}
+                >
+                  <span className="included-tour-tag">Включено в тариф</span>
+                  <div className="included-tour-sun" aria-hidden="true">☀️</div>
+                  <div className="included-tour-title">Тур по Турции на 7 дней</div>
+                  <div className="included-tour-text">Путёвка на двоих по самым красивым местам страны</div>
+                  <ul className="included-tour-route">
+                    {TOUR_ROUTE.map((place) => <li key={place}>{place}</li>)}
+                  </ul>
+                </motion.div>
+              ),
               <motion.div
                 key={title}
                 className="included-card"
@@ -157,8 +184,8 @@ function Section4() {
                 </div>
                 <div className="included-title">{title}</div>
                 <div className="included-text">{text}</div>
-              </motion.div>
-            ))}
+              </motion.div>,
+            ])}
           </div>
         </div>
       </div>

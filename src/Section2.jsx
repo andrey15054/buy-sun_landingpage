@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion'
 import './Section2.css'
 
-function Section2() {
+// «Официально / Поддержка / Гарантия». Shown inside «Что включено?»
+// (Section4.jsx) as <Section2 embedded />: then only the three cards are drawn.
+function Section2({ embedded = false }) {
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -26,9 +28,7 @@ function Section2() {
     }
   }
 
-  return (
-    <section className="section2">
-      <div className="section2-container">
+  const cards = (
         <motion.div 
           className="section2-cards"
           variants={containerVariants}
@@ -81,7 +81,13 @@ function Section2() {
             </div>
           </motion.div>
         </motion.div>
-      </div>
+  )
+
+  if (embedded) return cards
+
+  return (
+    <section className="section2">
+      <div className="section2-container">{cards}</div>
     </section>
   )
 }

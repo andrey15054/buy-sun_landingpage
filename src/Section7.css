@@ -1,160 +1,103 @@
-.section7 {
+/* «Почему BUY SUN?» */
+.section7-wrap {
   width: 100%;
-  background-image: url('/s7.webp');
-  background-size: cover;
-  /* Заполняем всю ширину и высоту, обрезая при необходимости */
-  background-position: center center;
-  background-repeat: no-repeat;
-  padding-left: clamp(2rem, 5vw, 4rem);
-  padding-right: clamp(2rem, 5vw, 4rem);
-  padding-top: 0;
-  padding-bottom: 0;
-  /* Убираем padding-bottom, так как используем абсолютное позиционирование для текста */
-  /* Высота секции = высота изображения (1920x1080 = соотношение 16:9) */
-  aspect-ratio: 16 / 9;
-  /* Соотношение сторон изображения 1920x1080 */
-  min-height: 100vh;
-  /* Минимум полный экран, но может быть больше если нужно */
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  position: relative;
-  box-sizing: border-box;
+  background: #0b1a2b;
 }
 
-.section7-container {
+/* the whole photo, 1920x1080, nothing on top of the flag */
+.section7 {
   width: 100%;
-  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background: url('/s7.webp') center / cover no-repeat;
+}
+
+/* low strip under the photo: numbers in a row, text in two wide columns */
+.section7-about {
+  max-width: 1600px;
   margin: 0 auto;
-  position: absolute;
-  /* Абсолютное позиционирование для точного размещения внизу */
-  bottom: clamp(2rem, 4vw, 3rem);
-  /* Текст внизу секции с небольшим отступом */
-  left: 0;
-  right: 0;
-  padding-left: clamp(2rem, 5vw, 4rem);
-  padding-right: clamp(2rem, 5vw, 4rem);
+  padding: 2.25rem 2rem 2.5rem;
   box-sizing: border-box;
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .section7-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(2rem, 4vw, 4rem);
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  margin-bottom: 67px;
-}
-
-.stat-item {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0 0 1.5rem;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: clamp(0.5rem, 1vw, 1rem);
+  justify-content: center;
+  gap: clamp(2rem, 8vw, 7rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-.stat-number {
-  font-size: clamp(2rem, 5vw, 4rem);
+.section7-stats li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.section7-stats b {
+  color: #fff;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.section7-stats span {
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.section7-text {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.section7-text p {
+  margin: 0;
+}
+
+.section7-text strong {
+  color: #ffc21a;
   font-weight: 700;
-  color: var(--text-white);
-  line-height: 1.2;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
-.stat-label {
-  font-size: clamp(1rem, 2vw, 1.5rem);
-  font-weight: 400;
-  color: var(--text-white);
-  line-height: 1.4;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-  position: relative;
-  padding-top: clamp(0.5rem, 1vw, 1rem);
-}
-
-.stat-label::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background-color: var(--text-white);
-}
-
-/* Responsive adjustments */
 @media (max-width: 768px) {
   .section7 {
-    align-items: flex-end;
-    padding: 0;
-    min-height: 500px;
-    /* Fixed min-height for better mobile view */
-    height: 60vh;
-    aspect-ratio: auto;
-    background-size: cover;
-    background-position: center;
-    margin: 0;
-    width: 100%;
-    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background-position: center top;
   }
 
-  .section7-container {
-    position: absolute;
-    bottom: 2rem;
-    left: 0;
-    right: 0;
-    padding: 0 1rem;
+  .section7-about {
+    padding: 1.75rem 1.25rem 2rem;
   }
 
   .section7-stats {
-    grid-template-columns: repeat(3, 1fr);
+    justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-    /* Add slight darker bg for readability */
-    padding: 1rem;
-    border-radius: 16px;
-    backdrop-filter: blur(4px);
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
   }
 
-  .stat-number {
-    font-size: clamp(1.5rem, 6vw, 2.5rem);
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  .section7-stats li {
+    flex-direction: column;
+    gap: 4px;
   }
 
-  .stat-label {
-    font-size: 11px;
-    padding-top: 0.5rem;
-    white-space: normal;
-    /* Allow wrapping */
-    line-height: 1.2;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  .section7-stats b {
+    font-size: 1.6rem;
   }
 
-  .stat-label::before {
-    height: 1px;
-    background-color: rgba(255, 255, 255, 0.7);
-  }
-}
-
-@media (max-width: 480px) {
-  .section7 {
-    min-height: 55vw;
+  .section7-stats span {
+    font-size: 0.8rem;
   }
 
-  .stat-number {
-    font-size: clamp(1rem, 5vw, 1.5rem);
-  }
-
-  .stat-label {
-    font-size: clamp(0.5rem, 2.5vw, 0.75rem);
-  }
-}
-
-@media (min-width: 2560px) {
-  .section7-container {
-    max-width: 2560px;
-    padding: 0 clamp(2rem, 6vw, 6rem);
+  .section7-text {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    font-size: 1.02rem;
   }
 }
