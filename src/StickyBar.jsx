@@ -29,8 +29,10 @@ function StickyBar() {
           type="button"
           className="sticky-bar-brand"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="BUY SUN — наверх"
         >
-          BUY SUN
+          {/* logo_anketa.png made smaller (logo-header.webp); it has a white background */}
+          <img src="/logo-header.webp" alt="BUY SUN" width="207" height="96" />
         </button>
         <nav className="sticky-bar-nav" aria-label="Разделы сайта">
           {LINKS.map((l) => (
