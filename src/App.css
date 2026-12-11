@@ -90,8 +90,7 @@
   }
   
   .app {
-    transform: scale(0.722);
-    transform-origin: center top;
+    zoom: 0.722;
     width: 1920px;
     min-height: calc(100vh / 0.722);
     margin: 0;
@@ -116,8 +115,7 @@
   }
   
   .app {
-    transform: scale(0.625);
-    transform-origin: center top;
+    zoom: 0.625;
     width: 1920px;
     min-height: calc(100vh / 0.625);
     margin: 0;
@@ -143,8 +141,7 @@
   }
   
   .app {
-    transform: scale(0.505);
-    transform-origin: center top;
+    zoom: 0.505;
     width: 1920px;
     min-height: calc(100vh / 0.505);
     margin: 0;
@@ -180,4 +177,23 @@
     max-width: 100%;
     overflow-x: hidden;
   }
+}
+/* Laptops and tablets (769-1386px): the page is drawn 1920px wide and shrunk.
+   zoom (not transform: scale) shrinks the page height too: with transform the
+   browser kept the full height and left a long black empty area after the
+   footer. The header (StickyBar) is not shrunk, so the first screen and the
+   menu jumps need room for it in page pixels: header height / zoom. */
+@media (max-width: 1386px) and (min-width: 1200px) {
+  .hero { padding-top: calc(72px / 0.722 + 2rem) !important; }
+  section[id], #included { scroll-margin-top: calc(72px / 0.722); }
+}
+
+@media (max-width: 1199px) and (min-width: 969px) {
+  .hero { padding-top: calc(72px / 0.625 + 2rem) !important; }
+  section[id], #included { scroll-margin-top: calc(72px / 0.625); }
+}
+
+@media (max-width: 968px) and (min-width: 769px) {
+  .hero { padding-top: calc(72px / 0.505 + 2rem) !important; }
+  section[id], #included { scroll-margin-top: calc(72px / 0.505); }
 }

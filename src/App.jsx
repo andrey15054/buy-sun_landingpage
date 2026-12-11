@@ -30,8 +30,8 @@ function App() {
       <Section7 />
       <Section8 />
       <Faq />
-      <Section9 />
       <Gallery />
+      <Section9 />
       <Footer />
     </div>
   )

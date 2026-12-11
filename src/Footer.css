@@ -1,6 +1,7 @@
 .footer {
   width: 100%;
-  background-color: #000000;
+  /* dark blue: continues the «Наши контакты» block above */
+  background-color: #061f4a;
   padding: clamp(2rem, 4vw, 4rem) clamp(2rem, 5vw, 4rem) 1.5rem clamp(2rem, 5vw, 4rem);
   /* Reduced bottom padding */
   display: flex;

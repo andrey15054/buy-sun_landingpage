@@ -197,32 +197,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-.hero-image-badge {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.hero-image-badge b {
-  letter-spacing: 0.15em;
-}
-
-.hero-image-badge span {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-@media (max-width: 992px) {
+@media (max-width: 768px) {
   .hero-content {
     grid-template-columns: 1fr;
   }
@@ -271,22 +246,5 @@
   .hero-image img {
     aspect-ratio: 4 / 3;
     border-radius: 20px;
-  }
-}
-
-/* Phone: smaller caption so it stays on the empty floor under the group */
-@media (max-width: 768px) {
-  .hero-image-badge {
-    bottom: 8px;
-    padding: 6px 12px;
-    border-radius: 12px;
-  }
-
-  .hero-image-badge b {
-    font-size: 0.8rem;
-  }
-
-  .hero-image-badge span {
-    font-size: 0.7rem;
   }
 }

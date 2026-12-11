@@ -13,7 +13,7 @@ const PREMIUM = [
   { name: 'Titanic Hotels', logo: '/hotels/titanic.svg' },
   { name: 'Susesi Luxury Resort', logo: '/hotels/susesi.svg' },
   { name: 'Güral Premier', logo: '/hotels/gural-premier.png' },
-  { name: 'Delphin Hotels', logo: '/hotels/delphin.png' },
+  { name: 'Lago Hotel', logo: '/hotels/lago.svg' },
   { name: 'Limak Hotels', logo: '/hotels/limak.svg' },
   { name: 'Paloma Hotels', logo: '/hotels/paloma.png' },
   { name: 'Papillon Hotels', logo: '/hotels/papillon.png' },
@@ -21,6 +21,14 @@ const PREMIUM = [
 ]
 
 const total = HOTEL_REGIONS.reduce((sum, r) => sum + r.hotels.length, 0)
+
+// 171 отель, 172 отеля, 175 отелей
+const hotelWord = (n) => {
+  const d = n % 10, dd = n % 100
+  if (d === 1 && dd !== 11) return 'отель'
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return 'отеля'
+  return 'отелей'
+}
 
 function LogoMarquee() {
   // The list is repeated twice: the line moves by half its length and starts over
@@ -58,7 +66,7 @@ function Section8() {
       >
         <h2 id="s8-title" className="s8-title">Отели-партнёры</h2>
         <p className="s8-subtitle">
-          250+ отелей-партнёров в Турции и Персидском заливе. Ниже — {total} отель по {HOTEL_REGIONS.length} регионам Турции
+          250+ отелей-партнёров в Турции и Персидском заливе. Ниже — {total} {hotelWord(total)} по {HOTEL_REGIONS.length} регионам Турции
         </p>
       </motion.div>
 

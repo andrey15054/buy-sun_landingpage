@@ -72,10 +72,6 @@ function Hero() {
             <motion.h1 className="hero-greeting" variants={itemVariants}>
               Работа в лучших отелях Турции и&nbsp;Персидского залива
             </motion.h1>
-            <motion.p className="hero-service" variants={itemVariants}>
-              Мы — компания BUY SUN. Официально трудоустраиваем в премиальные отели: от анкеты до вылета
-              и поддержки на протяжении всего сезона.
-            </motion.p>
             <motion.div className="hero-salary" variants={itemVariants}>
               Зарплата <b>от 800 $</b> в месяц · перелёт, жильё и питание от работодателя
             </motion.div>
@@ -110,10 +106,6 @@ function Hero() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
           >
             <img src={HERO_PHOTO} alt="Команда BUY SUN с кандидатами в аэропорту перед вылетом" />
-            <div className="hero-image-badge">
-              <b>BUY SUN</b>
-              <span>Команда и кандидаты перед вылетом</span>
-            </div>
           </motion.div>
         </div>
       </div>
