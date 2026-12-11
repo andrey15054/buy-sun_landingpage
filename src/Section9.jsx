@@ -37,6 +37,7 @@ const ROWS = [
   ...CONTACTS.phones.map((p) => ({ icon: 'phone', text: prettyPhone(p), href: `tel:${p}` })),
   { icon: 'whatsapp', text: `WhatsApp ${prettyPhone(CONTACTS.whatsapp)}`, href: whatsappUrl, external: true },
   { icon: 'instagram', text: handle(CONTACTS.instagram), href: CONTACTS.instagram, external: true },
+  { icon: 'instagram', text: `${handle(CONTACTS.instagramReserve)} — резервный`, href: CONTACTS.instagramReserve, external: true },
   { icon: 'mail', text: CONTACTS.email, href: `mailto:${CONTACTS.email}` },
   { icon: 'telegram', text: CONTACTS.telegram.replace(/^https?:\/\//, ''), href: CONTACTS.telegram, external: true },
   { icon: 'tiktok', text: `TikTok ${handle(CONTACTS.tiktok)}`, href: CONTACTS.tiktok, external: true },

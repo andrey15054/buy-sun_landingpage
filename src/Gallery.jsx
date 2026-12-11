@@ -1,7 +1,25 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import './Gallery.css'
 
+// On phones the gallery is closed: a cover with 4 photos and a button.
+// A tap opens all photos; a button at the end closes them again.
+const PHONE = '(max-width: 768px)'
+
+function useIsPhone() {
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE)
+    const onChange = () => setIsPhone(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return isPhone
+}
+
 function Gallery() {
+  const isPhone = useIsPhone()
+  const [isOpen, setIsOpen] = useState(false)
   const rows = [
     // Первый ряд
     ['s9-1', 's9-2', 's9-3', 's9-4', 's9-5', 's9-6'],
@@ -61,6 +79,16 @@ function Gallery() {
         >
           Галерея
         </motion.h2>
+        {isPhone && !isOpen ? (
+          <button type="button" className="gallery-cover" onClick={() => setIsOpen(true)}>
+            <span className="gallery-cover-grid">
+              {rows.flat().slice(0, 4).map((name) => (
+                <img key={name} loading="lazy" decoding="async" src={`/${name}.webp`} alt="" />
+              ))}
+            </span>
+            <span className="gallery-cover-btn">Открыть галерею · {rows.flat().length} фото</span>
+          </button>
+        ) : (
         <motion.div 
           className="gallery-rows"
           variants={containerVariants}
@@ -84,6 +112,10 @@ function Gallery() {
             </div>
           ))}
         </motion.div>
+        )}
+        {isPhone && isOpen && (
+          <button type="button" className="gallery-close" onClick={() => setIsOpen(false)}>Свернуть галерею</button>
+        )}
       </div>
     </section>
   )

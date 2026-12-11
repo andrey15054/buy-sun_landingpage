@@ -9,10 +9,12 @@ export const CONTACTS = {
   whatsapp: '77026677171',
   telegram: 'https://t.me/buysunkz',
   tiktok: 'https://www.tiktok.com/@buysun.kz',
-  instagram: 'https://www.instagram.com/buysun.kz/',
+  instagram: 'https://www.instagram.com/buysun_company/',
+  // Reserve Instagram account, shown in «Наши контакты» under the main one
+  instagramReserve: 'https://www.instagram.com/buysun.kz/',
   // Offices in the «Сделаем вашу мечту реальностью!» block
   offices: [
-    { city: 'Алматы', address: 'БЦ Кунаев 5 этаж 518 офис' },
+    { city: 'Алматы', address: 'БЦ Кунаев, 3 этаж, 311 офис' },
     { city: 'Астана', address: 'Кенесары 40, 21 этаж 2100 офис' },
   ],
 }

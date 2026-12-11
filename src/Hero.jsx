@@ -72,9 +72,6 @@ function Hero() {
             <motion.h1 className="hero-greeting" variants={itemVariants}>
               Работа в лучших отелях Турции и&nbsp;Персидского залива
             </motion.h1>
-            <motion.div className="hero-salary" variants={itemVariants}>
-              Зарплата <b>от 800 $</b> в месяц · перелёт, жильё и питание от работодателя
-            </motion.div>
             <motion.div className="hero-buttons" variants={itemVariants}>
               <motion.button
                 className="hero-cta-btn"
