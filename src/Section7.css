@@ -158,3 +158,39 @@
     padding: 0 clamp(2rem, 6vw, 6rem);
   }
 }
+/* Text about the company under the picture (Section7.jsx) */
+.section7-wrap {
+  width: 100%;
+  background: #0b1a2b;
+}
+
+.section7-about {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5rem) 1.5rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1.4rem;
+  line-height: 1.7;
+}
+
+.section7-about p {
+  margin: 0;
+}
+
+.section7-about p + p {
+  margin-top: 1.25rem;
+}
+
+.section7-about strong {
+  color: #ffc21a;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .section7-about {
+    padding: 2.5rem 1.25rem;
+    font-size: 1.05rem;
+    text-align: left;
+  }
+}
