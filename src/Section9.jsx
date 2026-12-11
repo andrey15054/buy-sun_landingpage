@@ -68,7 +68,7 @@ function Section9() {
   }
 
   return (
-    <section className="section9">
+    <section id="contacts" className="section9">
       <div className="section9-container">
         <motion.div 
           className="section9-box"

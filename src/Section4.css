@@ -91,6 +91,70 @@
   opacity: 0.95;
 }
 
+.section4-lead {
+  text-align: center;
+  color: #555;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  margin: calc(-1 * clamp(2rem, 4vw, 3.5rem)) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+/* «Опытным кандидатам»: highlighted with a badge */
+.tariff-card--accent {
+  background: linear-gradient(160deg, #00a2ff 0%, #0060b0 100%);
+  box-shadow: 0 12px 32px rgba(0, 144, 255, 0.35);
+  position: relative;
+}
+
+.tariff-card--accent::before {
+  content: 'Выгодно';
+  position: absolute;
+  top: clamp(1rem, 2vw, 1.5rem);
+  right: clamp(1rem, 2vw, 1.5rem);
+  background: #fff;
+  color: #0077cc;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* «Другие страны»: white card with a button to the form */
+.tariff-card--other {
+  background: #fff;
+  color: #000;
+  border: 2px solid #0090FF;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  cursor: default;
+}
+
+.tariff-card--other .tariff-client-type {
+  color: #555;
+}
+
+.tariff-price--text {
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  color: #0090FF;
+}
+
+.tariff-btn {
+  margin-top: auto;
+  align-self: stretch;
+  padding: 0.9rem 1.5rem;
+  background: #0090FF;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.tariff-btn:hover {
+  background: #0077CC;
+  transform: translateY(-2px);
+}
+
 /* Что включено Section */
 .section4-included {
   width: 100%;
@@ -98,50 +162,108 @@
 
 .section4-included .section4-title {
   font-family: 'Inter', sans-serif;
-  font-size: clamp(24px, 4vw, 39px);
-  font-weight: 700;
 }
 
 .included-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(2rem, 4vw, 3rem);
+  gap: clamp(14px, 1.8vw, 24px);
   width: 100%;
 }
 
 .included-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: clamp(1.5rem, 3vw, 2rem);
-  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  cursor: pointer;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(22px, 2.4vw, 32px);
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid #e3e9ef;
+  box-shadow: 0 2px 12px rgba(0, 40, 80, 0.05);
+  overflow: hidden;
+  isolation: isolate;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+
+/* blue glow that fills the card on hover */
+.included-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 0% 0%, rgba(0, 144, 255, 0.14), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.included-card:hover {
+  border-color: #9fd0ff;
+  box-shadow: 0 18px 40px rgba(0, 144, 255, 0.18);
+}
+
+.included-card:hover::before {
+  opacity: 1;
+}
+
+.included-num {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(0, 144, 255, 0.1);
+  transition: color 0.3s;
+}
+
+.included-card:hover .included-num {
+  color: rgba(0, 144, 255, 0.28);
 }
 
 .included-icon {
-  width: clamp(36px, 5vw, 48px);
-  height: clamp(36px, 5vw, 48px);
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: linear-gradient(140deg, #0090FF, #00c6ff);
+  box-shadow: 0 10px 24px rgba(0, 144, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  margin-bottom: 6px;
+  animation: included-float 4s ease-in-out infinite;
 }
 
 .included-icon img {
-  width: 100%;
-  height: 100%;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
-  display: block;
+  /* icons become white on the blue tile */
+  filter: brightness(0) invert(1);
+}
+
+@keyframes included-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .included-icon { animation: none; }
+}
+
+.included-title {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 800;
+  color: #000;
 }
 
 .included-text {
   font-family: 'Inter', sans-serif;
-  font-size: clamp(14px, 2vw, 16px);
-  font-weight: 700;
-  color: #000000;
+  font-size: 15px;
+  color: #555;
   line-height: 1.5;
-  margin: 0;
 }
 
 /* Responsive adjustments */
@@ -215,4 +337,13 @@
     max-width: 2560px;
     padding: 0 clamp(2rem, 6vw, 6rem);
   }
+}
+/* «Что включено»: columns by screen width (after the older rules above) */
+@media (max-width: 1024px) {
+  .included-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; justify-items: stretch; }
+}
+
+@media (max-width: 640px) {
+  .included-grid { grid-template-columns: 1fr; gap: 12px; }
+  .included-card { max-width: none; width: auto; align-items: flex-start; text-align: left; }
 }

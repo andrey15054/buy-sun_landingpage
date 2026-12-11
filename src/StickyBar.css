@@ -1,0 +1,100 @@
+.sticky-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900; /* below the windows: ContactModal 10000, ResumeModal 10001 */
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sticky-bar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0.4rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sticky-bar-brand {
+  background: none;
+  border: none;
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 0.15rem;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.sticky-bar-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.sticky-bar-nav button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0 0.9rem;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s, color 0.2s;
+}
+
+.sticky-bar-nav button:hover {
+  opacity: 1;
+  color: var(--accent-blue);
+}
+
+.sticky-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sticky-bar-wa {
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+}
+
+.sticky-bar-wa img {
+  width: 32px;
+  height: 32px;
+}
+
+.sticky-bar-cta {
+  padding: 0 1.25rem;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: 2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.sticky-bar-cta:hover {
+  background: var(--accent-blue-hover);
+}
+
+@media (max-width: 768px) {
+  .sticky-bar-nav {
+    display: none;
+  }
+
+  .sticky-bar-inner {
+    padding: 0.35rem 1rem;
+  }
+
+  .sticky-bar-cta {
+    padding: 0 1rem;
+    font-size: 0.9rem;
+  }
+}

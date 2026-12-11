@@ -1,75 +1,205 @@
 .section8 {
   width: 100%;
-  background-color: #f5f5f5;
-  padding-top: clamp(6rem, 12vw, 12rem) !important;
-  padding-bottom: clamp(6rem, 12vw, 12rem) !important;
-  padding-left: 0;
-  padding-right: 0;
+  background: #ffffff;
+  color: #000;
+  font-family: 'Inter', sans-serif;
+  padding: clamp(4rem, 9vw, 9rem) 0 !important;
+  overflow: hidden;
+}
+
+.s8-head {
+  text-align: center;
+  padding: 0 clamp(1rem, 5vw, 4rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.s8-title {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+
+.s8-subtitle {
+  margin: 0;
+  color: #555;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+}
+
+/* Dark line with premium hotel logos */
+.s8-band {
+  background: linear-gradient(180deg, #0b1a2b 0%, #08121e 100%);
+  padding: clamp(22px, 2.6vw, 36px) 0 clamp(26px, 3vw, 40px);
+}
+
+.s8-band-label {
+  margin: 0 0 clamp(14px, 1.6vw, 22px);
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.s8-marquee {
+  position: relative;
+  overflow: hidden;
+  /* the edges fade out */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.s8-track {
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  width: max-content;
+  animation: s8-scroll 45s linear infinite;
 }
 
-.section8-container {
-  width: 100%;
-  max-width: 100%;
-  margin: 0 auto;
+.s8-marquee:hover .s8-track {
+  animation-play-state: paused;
 }
 
-.section8-scroll-wrapper {
-  width: 100%;
-  overflow: hidden;
-  position: relative;
-}
-
-.section8-scroll-content {
-  display: flex;
-  width: fit-content;
-  gap: 10px;
-  /* Space between carousel loops */
-  animation: scroll-horizontal 60s linear infinite;
-  will-change: transform;
-}
-
-.section8-image {
-  height: auto;
-  width: auto;
-  max-height: clamp(300px, 40vw, 600px);
-  object-fit: contain;
-  display: block;
+.s8-logo {
   flex-shrink: 0;
+  height: clamp(40px, 4.2vw, 64px);
+  width: auto;
+  max-width: clamp(140px, 14vw, 220px);
+  object-fit: contain;
+  /* the margin, not gap: then half the track is exactly one copy of the list */
+  margin-right: clamp(48px, 5vw, 88px);
+  /* every logo white, whatever its colours */
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+  transition: opacity 0.25s;
 }
 
-@keyframes scroll-horizontal {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-50%);
-  }
+.s8-logo:hover {
+  opacity: 1;
 }
 
-/* Responsive adjustments */
+@keyframes s8-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s8-track { animation: none; }
+}
+
+/* Regions with hotel counts */
+.s8-container {
+  max-width: 1200px;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  padding: 0 clamp(1rem, 5vw, 4rem);
+}
+
+.s8-regions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.s8-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: #f5f8fb;
+  border: 1px solid #e3e9ef;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.s8-region b {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #0090FF;
+  color: #fff;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Full list behind the button */
+.s8-all {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  text-align: center;
+}
+
+.s8-all summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  border: 2px solid #0090FF;
+  color: #0090FF;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.s8-all summary::-webkit-details-marker { display: none; }
+
+.s8-all summary:hover,
+.s8-all[open] summary {
+  background: #0090FF;
+  color: #fff;
+}
+
+.s8-all-grid {
+  margin-top: 2rem;
+  text-align: left;
+  columns: 3 260px;
+  column-gap: 24px;
+}
+
+.s8-all-region {
+  break-inside: avoid;
+  margin-bottom: 24px;
+  background: #f5f8fb;
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.s8-all-region h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.s8-all-region h3 span {
+  color: #0090FF;
+  margin-left: 4px;
+}
+
+.s8-all-region ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333;
+}
+
 @media (max-width: 768px) {
-  .section8 {
-    padding: clamp(2rem, 5vw, 4rem) 0 !important;
+  .s8-logo {
+    height: 34px;
+    max-width: 130px;
+    margin-right: 40px;
   }
 
-  .section8-scroll-content {
-    animation-duration: 30s;
-    /* Faster on mobile/smaller screens */
-  }
+  .s8-track { animation-duration: 30s; }
 
-  .section8-image {
-    max-height: 200px;
-    /* Smaller images on mobile */
-  }
-}
-
-@media (min-width: 2560px) {
-  .section8-image {
-    max-height: 700px;
-  }
+  .s8-region { font-size: 14px; }
 }

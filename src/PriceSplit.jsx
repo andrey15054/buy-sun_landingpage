@@ -46,7 +46,7 @@ function PriceSplit() {
             <ul>
               {EMPLOYER_PAYS.map((title) => <li key={title}><b>{title}</b></li>)}
             </ul>
-            <p className="price-split-salary">Зарплата 750–1200 $ в месяц</p>
+            <p className="price-split-salary">Зарплата от 800 $ в месяц</p>
           </div>
         </div>
 

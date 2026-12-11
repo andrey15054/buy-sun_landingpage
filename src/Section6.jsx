@@ -53,7 +53,7 @@ function Section6() {
               loading="lazy"
               decoding="async"
               src="/s6.webp" 
-              alt="Ахмед"
+              alt="Ахмед Мусаев, основатель BUY SUN"
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.3 }}
             />
@@ -65,23 +65,23 @@ function Section6() {
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
           >
-            <motion.h2 
+            <motion.h2
               className="section6-title"
               variants={textVariants}
             >
-              Кто я?
+              О компании BUY SUN
             </motion.h2>
-            <motion.p 
+            <motion.p
               className="section6-paragraph"
               variants={textVariants}
             >
-              Я Мусаев Ахмед трудоустраиваю со всех стран в лучшие отели Турции.
+              Мы трудоустраиваем кандидатов из разных стран в лучшие отели Турции и Персидского залива. Основатель компании — <strong>Ахмед Мусаев</strong>: <strong>7 лет</strong> он сам работал в отелях Турции, а сейчас команда BUY SUN уже <strong>6 лет</strong> в сфере трудоустройства.
             </motion.p>
-            <motion.p 
+            <motion.p
               className="section6-paragraph"
               variants={textVariants}
             >
-              Работая в Турции сам на протяжении <strong>7 лет</strong> в различных регионах и отелях Турции и <strong>5 лет в сфере трудоустройства</strong> я четко знаю что нужно тебе что является важным для тебя. Испытывая на себе <strong>сложности</strong> поиска работы в Турции самостоятельно мы создали <strong>систему</strong> в которой тебе <strong>не нужно</strong> ни о чем <strong>думать</strong>. Поиск работодателя, сопровождение на каждом этапе трудоустройства вплоть до вашего обратного вылета на родину. Мы даем <strong>гарантию трудоустройства</strong> и <strong>гарантию безопасности</strong> в период сезона в Турции
+              Мы знаем <strong>сложности</strong> поиска работы в Турции на собственном опыте, поэтому создали <strong>систему</strong>, в которой вам <strong>не нужно ни о чём думать</strong>: подбор работодателя, документы, виза и сопровождение на каждом этапе — вплоть до обратного вылета домой. Мы даём <strong>гарантию трудоустройства</strong> и поддержку на протяжении всего сезона.
             </motion.p>
           </motion.div>
         </div>

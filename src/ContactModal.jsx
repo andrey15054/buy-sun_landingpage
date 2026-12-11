@@ -3,10 +3,17 @@ import { motion } from 'framer-motion'
 import { sendLead, whatsappLink, honeypotProps } from './api'
 import './ContactModal.css'
 
-function ContactModal({ isOpen, onClose }) {
+// Countries offered in the «Узнать цену» form (block «Тарифы», other countries)
+export const PRICE_COUNTRIES = ['Узбекистан', 'Кыргызстан', 'Таджикистан', 'Азербайджан', 'Россия', 'Беларусь', 'Европа', 'Другая страна']
+
+// askCountry: the «Другие страны» card in «Тарифы» opens this form to learn the
+// price. The server has no country field, so the country goes after the name
+// («Иван — Узбекистан, узнать цену»): managers see it in Bitrix24 and the email.
+function ContactModal({ isOpen, onClose, askCountry = false }) {
   const [formData, setFormData] = useState({
     name: '',
-    phone: ''
+    phone: '',
+    country: ''
   })
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [error, setError] = useState('')
@@ -14,8 +21,11 @@ function ContactModal({ isOpen, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setStatus('sending')
+    const name = askCountry
+      ? `${formData.name.trim().slice(0, 60)} — ${formData.country}, узнать цену`
+      : formData.name
     try {
-      await sendLead('quick', { ...formData, website: e.target.website.value })
+      await sendLead('quick', { name, phone: formData.phone, website: e.target.website.value })
       setStatus('sent')
     } catch (err) {
       setError(err.message)
@@ -32,13 +42,15 @@ function ContactModal({ isOpen, onClose }) {
 
   const handleClose = () => {
     if (status === 'sent') {
-      setFormData({ name: '', phone: '' })
+      setFormData({ name: '', phone: '', country: '' })
       setStatus('idle')
     }
     onClose()
   }
 
-  const whatsappText = `Здравствуйте! Меня зовут ${formData.name}, мой телефон: ${formData.phone}. Хочу узнать подробнее о трудоустройстве.`
+  const whatsappText = askCountry
+    ? `Здравствуйте! Меня зовут ${formData.name}, мой телефон: ${formData.phone}. Я из страны: ${formData.country}. Хочу узнать стоимость трудоустройства.`
+    : `Здравствуйте! Меня зовут ${formData.name}, мой телефон: ${formData.phone}. Хочу узнать подробнее о трудоустройстве.`
 
   if (!isOpen) return null
 
@@ -66,10 +78,25 @@ function ContactModal({ isOpen, onClose }) {
           </div>
         ) : (
           <>
-            <h2 className="modal-title">Оставьте заявку</h2>
-            <p className="modal-subtitle">Наши менеджеры перезвонят Вам</p>
+            <h2 className="modal-title">{askCountry ? 'Узнать стоимость' : 'Оставьте заявку'}</h2>
+            <p className="modal-subtitle">
+              {askCountry ? 'Менеджер рассчитает цену для вашей страны и перезвонит' : 'Наши менеджеры перезвонят Вам'}
+            </p>
             <form className="contact-form" onSubmit={handleSubmit}>
               <input {...honeypotProps} />
+              {askCountry && (
+                <select
+                  name="country"
+                  value={formData.country}
+                  onChange={handleChange}
+                  required
+                  className="form-input"
+                  aria-label="Страна"
+                >
+                  <option value="" disabled>Ваша страна</option>
+                  {PRICE_COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              )}
               <input
                 type="text"
                 name="name"

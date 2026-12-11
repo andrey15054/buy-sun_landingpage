@@ -1,48 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import ContactModal from './ContactModal'
 import ResumeModal from './ResumeModal'
-import { CONTACTS, whatsappUrl } from './contacts'
 import './Hero.css'
+
+// Photo on the first screen. Replace the file name here to change it.
+const HERO_PHOTO = '/s3-2.webp'
+
+const FACTS = [
+  ['250+', 'отелей-партнёров'],
+  ['3000+', 'клиентов'],
+  ['6 лет', 'в сфере трудоустройства'],
+]
 
 function Hero() {
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false)
+
+  // The buttons in the header (StickyBar.jsx) and in «Вакансии» open the same windows
+  useEffect(() => {
+    const openResume = () => setIsResumeModalOpen(true)
+    const openContact = () => setIsContactModalOpen(true)
+    window.addEventListener('buysun:open-resume', openResume)
+    window.addEventListener('buysun:open-contact', openContact)
+    return () => {
+      window.removeEventListener('buysun:open-resume', openResume)
+      window.removeEventListener('buysun:open-contact', openContact)
+    }
+  }, [])
+
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.1
-      }
-    }
+    visible: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
   }
 
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1]
-      }
-    }
-  }
-
-  const imageVariants = {
-    hidden: { opacity: 0, scale: 0.9, x: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      x: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.22, 1, 0.36, 1]
-      }
-    }
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
   }
 
   return (
@@ -50,7 +45,7 @@ function Hero() {
     <section className="hero">
       {/* 720p for screens, 540p for phones (21 MB -> 5 / 3 MB; the video is shown
           dimmed, so the difference is not visible). The poster shows at once. */}
-      <video 
+      <video
         className="hero-video"
         autoPlay
         loop
@@ -63,139 +58,62 @@ function Hero() {
       </video>
       <div className="hero-video-overlay"></div>
       <div className="hero-container">
-        {/* Header Section */}
-        <motion.header 
-          className="hero-header"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <motion.div className="hero-social" variants={itemVariants}>
-            <motion.div 
-              className="social-icons"
-              variants={containerVariants}
-            >
-              <motion.a 
-                href={CONTACTS.telegram} 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-icon" 
-                aria-label="Telegram"
-                whileHover={{ scale: 1.1, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                variants={itemVariants}
-              >
-                <img src="/tg.png" alt="Telegram" />
-              </motion.a>
-              <motion.a 
-                href={CONTACTS.tiktok} 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-icon" 
-                aria-label="TikTok"
-                whileHover={{ scale: 1.1, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                variants={itemVariants}
-              >
-                <img src="/tt.png" alt="TikTok" />
-              </motion.a>
-              <motion.a 
-                href={whatsappUrl} 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-icon" 
-                aria-label="WhatsApp"
-                whileHover={{ scale: 1.1, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                variants={itemVariants}
-              >
-                <img src="/wa.png" alt="WhatsApp" />
-              </motion.a>
-              <motion.a 
-                href={CONTACTS.instagram} 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-icon" 
-                aria-label="Instagram"
-                whileHover={{ scale: 1.1, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                variants={itemVariants}
-              >
-                <img src="/inst.png" alt="Instagram" />
-              </motion.a>
-            </motion.div>
-            <motion.a 
-              href={`mailto:${CONTACTS.email}`} 
-              className="hero-email"
-              whileHover={{ opacity: 0.8, x: 5 }}
-              variants={itemVariants}
-            >
-              {CONTACTS.email}
-            </motion.a>
-          </motion.div>
-          <motion.div 
-            className="hero-brand"
-            variants={itemVariants}
-          >
-            BUY SUN
-          </motion.div>
-          <motion.button 
-            className="hero-contact-btn"
-            whileHover={{ scale: 1.05, boxShadow: "0 8px 24px rgba(0, 144, 255, 0.4)" }}
-            whileTap={{ scale: 0.98 }}
-            variants={itemVariants}
-            onClick={() => setIsContactModalOpen(true)}
-          >
-            Связаться
-          </motion.button>
-        </motion.header>
-
-        {/* Main Content */}
         <div className="hero-content">
-          <motion.div 
+          <motion.div
             className="hero-text"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
           >
-            <motion.h1 
-              className="hero-greeting"
-              variants={itemVariants}
-            >
-              Привет! Меня зовут Ахмед
-            </motion.h1>
-            <motion.p 
-              className="hero-service"
-              variants={itemVariants}
-            >
-              Я ОТПРАВЛЯЮ НА РАБОТУ ЛЮДЕЙ В ПРЕМИАЛЬНЫЕ ОТЕЛИ ТУРЦИИ!
-            </motion.p>
-            <motion.p 
-              className="hero-announcement"
-              variants={itemVariants}
-            >
+            <motion.p className="hero-announcement" variants={itemVariants}>
+              <span className="hero-dot" aria-hidden="true"></span>
               ОТКРЫТ НАБОР НА СЕЗОН 2027!
             </motion.p>
-            <motion.button 
-              className="hero-cta-btn"
-              whileHover={{ scale: 1.05, boxShadow: "0 8px 24px rgba(0, 144, 255, 0.4)" }}
-              whileTap={{ scale: 0.98 }}
-              variants={itemVariants}
-              onClick={() => setIsResumeModalOpen(true)}
-            >
-              ЗАПОЛНИТЬ АНКЕТУ
-            </motion.button>
+            <motion.h1 className="hero-greeting" variants={itemVariants}>
+              Работа в лучших отелях Турции и&nbsp;Персидского залива
+            </motion.h1>
+            <motion.p className="hero-service" variants={itemVariants}>
+              Мы — компания BUY SUN. Официально трудоустраиваем в премиальные отели: от анкеты до вылета
+              и поддержки на протяжении всего сезона.
+            </motion.p>
+            <motion.div className="hero-salary" variants={itemVariants}>
+              Зарплата <b>от 800 $</b> в месяц · перелёт, жильё и питание от работодателя
+            </motion.div>
+            <motion.div className="hero-buttons" variants={itemVariants}>
+              <motion.button
+                className="hero-cta-btn"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setIsResumeModalOpen(true)}
+              >
+                ЗАПОЛНИТЬ АНКЕТУ
+              </motion.button>
+              <motion.button
+                className="hero-secondary-btn"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setIsContactModalOpen(true)}
+              >
+                Связаться с нами
+              </motion.button>
+            </motion.div>
+            <motion.ul className="hero-facts" variants={itemVariants}>
+              {FACTS.map(([num, label]) => (
+                <li key={label}><b>{num}</b><span>{label}</span></li>
+              ))}
+            </motion.ul>
           </motion.div>
-          <motion.div 
+          <motion.div
             className="hero-image"
-            variants={imageVariants}
-            initial="hidden"
-            animate="visible"
+            initial={{ opacity: 0, scale: 0.94, y: 30 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
           >
-            <motion.img 
-              src="/man1.webp" 
-              alt="Ахмед"
-            />
+            <img src={HERO_PHOTO} alt="Команда BUY SUN с кандидатами в аэропорту перед вылетом" />
+            <div className="hero-image-badge">
+              <b>BUY SUN</b>
+              <span>Команда и кандидаты перед вылетом</span>
+            </div>
           </motion.div>
         </div>
       </div>
@@ -206,13 +124,13 @@ function Hero() {
           directly in <body> keeps them on screen at every width. */}
       {createPortal(
         <>
-          <ContactModal 
-            isOpen={isContactModalOpen} 
-            onClose={() => setIsContactModalOpen(false)} 
+          <ContactModal
+            isOpen={isContactModalOpen}
+            onClose={() => setIsContactModalOpen(false)}
           />
-          <ResumeModal 
-            isOpen={isResumeModalOpen} 
-            onClose={() => setIsResumeModalOpen(false)} 
+          <ResumeModal
+            isOpen={isResumeModalOpen}
+            onClose={() => setIsResumeModalOpen(false)}
           />
         </>,
         document.body
