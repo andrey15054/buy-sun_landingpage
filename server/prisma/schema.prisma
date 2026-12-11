@@ -45,6 +45,11 @@ model Lead {
   // link sees the PDF, nobody can guess it. A new one cuts off the old link.
   share_token String?   @unique
 
+  // Deal in amoCRM and its note with the answers (a retry does not repeat them)
+  amo_status      DeliveryStatus @default(pending)
+  amo_lead_id     Int?
+  amo_note_id     Int?
+  amo_error       String?
   bitrix_status   DeliveryStatus @default(pending)
   bitrix_lead_id  Int?
   bitrix_error    String?

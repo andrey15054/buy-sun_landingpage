@@ -2,17 +2,17 @@
 
 Accepts the three forms of buysun.kz (“Оставьте заявку”, the phone form at the
 bottom, the candidate anketa), stores every lead in Postgres (anketa PDF and
-photos on disk) and passes it to Bitrix24 and to the work email. Managers open
-and correct anketas in the cabinet at `/admin/`; each Bitrix24 lead links there.
+photos on disk) and passes it to amoCRM and to the work email. Managers open
+and correct anketas in the cabinet at `/admin/`; each amoCRM deal links there.
 
 An anketa has five photos: the selfie (the round photo on the first page of the
 PDF), the full body and three more (`additional`, `additional2`, `additional3`);
 those four are on the second page, two by two. Phone, email and Instagram are
 kept for managers only and are never printed in the PDF.
 
-The lead is stored **before** anything is sent: if Bitrix24 or email are down,
-nothing is lost. The outcome of each delivery is kept in `leads.bitrix_status`
-and `leads.email_status` (`sent`, `failed` with the reason in `*_error`,
+The lead is stored **before** anything is sent: if amoCRM or email are down,
+nothing is lost. The outcome of each delivery is kept in `leads.amo_status`,
+`leads.email_status` and `leads.drive_status` (`sent`, `failed` with the reason in `*_error`,
 `skipped` when the integration is not configured).
 
 ## Local development
@@ -84,7 +84,27 @@ On the first login the cabinet asks for a new password. On the server use
 
 See `.env.example`. In production `FRONTEND_URL=https://buysun.kz` is required.
 
-**Bitrix24.** In Bitrix24: Applications → Developer resources → Other →
+**amoCRM.** `AMO_URL` (the account address, `https://<name>.amocrm.ru`) and
+`AMO_TOKEN`, a long-lived token: in amoCRM, as an administrator, Настройки →
+Интеграции → «Создать интеграцию» (private, access «Доступ к данным
+аккаунта» and «Доступ к файлам»), then in the integration «Ключи и доступы» →
+«Долгосрочный токен», with the longest expiry. Keep it secret; it is never
+logged. `sudo -u buysun /opt/buysun/current/deploy/amo.sh` (locally
+`node scripts/amo.js`) checks the connection and lists pipelines, stages and
+users for the optional `AMO_PIPELINE_ID`, `AMO_STATUS_ID` (without them: the
+first stage of the main pipeline) and `AMO_RESPONSIBLE_USER_ID`.
+
+Each form becomes a deal tagged `buysun.kz` and the form name, with a contact
+(phone, email, name). If a contact with this phone already exists (last ten
+digits), the deal is linked to it and the note says so. All answers, the
+advertising tags, and for anketas the cabinet link and the PDF link go to a
+note; the PDF and photos go to the deal’s «Файлы». A failed step is retried
+every 10 minutes for a day without making a second deal or note
+(`amo_lead_id`, `amo_note_id`). Leads stored before amoCRM was added are not
+sent there (`amo_status = skipped`). A token that expired or was revoked shows
+as «Не дошла в amoCRM … HTTP 401» in the cabinet.
+
+**Bitrix24** (no longer used, kept for a return). In Bitrix24: Applications → Developer resources → Other →
 Incoming webhook, scope **CRM**. Put the URL into `BITRIX_WEBHOOK_URL`; keep it
 secret. Each form creates a lead (source “Веб-сайт”, utm fields filled), with
 all answers in the comment and a warning when the phone already exists in
