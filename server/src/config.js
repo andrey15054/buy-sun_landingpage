@@ -32,6 +32,8 @@ const envSchema = z.object({
   RETENTION_DAYS: optionalInt,
   GOOGLE_CLIENT_ID: optionalString,
   GOOGLE_CLIENT_SECRET: optionalString,
+  ANTHROPIC_API_KEY: optionalString,
+  CLAUDE_MODEL: z.preprocess(emptyToUndefined, z.string().default('claude-opus-5-5')),
 })
 
 // Reads and checks the environment once at start, so a typo in .env stops the
@@ -111,6 +113,9 @@ function loadConfig(env = process.env) {
           redirectUri: `${allowedOrigins[0] || 'http://localhost:5173'}/api/admin/google/callback`,
         }
       : null,
+    // Claude in the cabinet (anketa corrections). Empty key: the cabinet says
+    // Claude is not connected
+    claude: e.ANTHROPIC_API_KEY ? { apiKey: e.ANTHROPIC_API_KEY, model: e.CLAUDE_MODEL } : null,
   }
 }
 

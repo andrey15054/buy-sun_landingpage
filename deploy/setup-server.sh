@@ -176,6 +176,9 @@ RETENTION_DAYS=
 # Google Drive for anketa copies (OAuth client, see deploy/README.md)
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
+# Claude in the cabinet: anketa corrections (key from console.anthropic.com)
+ANTHROPIC_API_KEY=
+CLAUDE_MODEL=
 EOF
   chown "$APP_USER:$APP_USER" "$APP_DIR/shared/server.env"
   chmod 600 "$APP_DIR/shared/server.env"

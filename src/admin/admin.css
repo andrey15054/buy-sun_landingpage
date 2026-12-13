@@ -291,3 +291,19 @@ a { color: var(--cab-accent); }
   .cab-user > span { display: none; }
   .cab-brand span { display: none; }
 }
+
+/* Claude: suggested corrections to an anketa */
+.cab-claude { scroll-margin-top: 72px; }
+.cab-claude-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.cab-chip { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--cab-line); background: #fff; color: var(--cab-blue); cursor: pointer; }
+.cab-chip:hover { border-color: var(--cab-accent); }
+.cab-claude-result { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--cab-line); }
+.cab-claude-note { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: #eef6ff; white-space: pre-line; }
+.cab-claude-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 14px; }
+.cab-claude-table th, .cab-claude-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--cab-line); overflow-wrap: anywhere; }
+.cab-claude-table th { color: var(--cab-muted); font-weight: 600; }
+.cab-claude-table .was { color: var(--cab-muted); text-decoration: line-through; }
+.cab-claude-table .will { color: var(--cab-ok); font-weight: 600; }
+@media (max-width: 640px) {
+  .cab-claude-table th:first-child, .cab-claude-table td:first-child { width: 34%; }
+}

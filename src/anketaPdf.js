@@ -1,5 +1,5 @@
 import { applyPdfFonts, TITLE_FONT, TEXT_FONT } from './pdfFonts'
-import { cropRoundPhoto, fitInBox } from './photoUtils'
+import { cropRoundPhoto, cropToCell, fitInBox } from './photoUtils'
 import logoAnketa from '/logo_anketa.png'
 import { positionEn } from './positions'
 
@@ -75,7 +75,9 @@ function drawPartnerHeader(pdf, { logo, header, contacts }, box) {
 // formData: the anketa answers plus selfiePhoto, fullBodyPhoto and
 // additionalPhoto1..3 as { dataUrl, width, height, focus? }. Returns a Blob.
 // partner: { logo: { dataUrl, width, height } | null, header, contacts } makes
-// the file for a partner: their header instead of BUY SUN.
+// the file for a partner: their header instead of BUY SUN. With
+// withBuySun: true (Patika) the partner's logo is on top and the BUY SUN logo
+// under it.
 // All sizes are in mm, measured on the template.
 
 const PAGE_W = 210
@@ -242,7 +244,15 @@ export async function buildAnketaPdf(formData, { partner } = {}) {
     rightY = 14
   }
 
-  if (partner) {
+  if (partner?.withBuySun && partner.logo) {
+    // Partner's logo on top, the BUY SUN logo under it, both centered over
+    // the right column, above the name (which starts at 39 mm)
+    const top = fitInBox(partner.logo.width, partner.logo.height, 70, 14)
+    pdf.addImage(partner.logo.dataUrl, 'PNG', rightCenter - top.width / 2, 4 + (14 - top.height) / 2, top.width, top.height)
+    const ours = pdf.getImageProperties(logoAnketa)
+    const below = fitInBox(ours.width, ours.height, 44, 17)
+    pdf.addImage(logoAnketa, 'PNG', rightCenter - below.width / 2, 20 + (17 - below.height) / 2, below.width, below.height)
+  } else if (partner) {
     pdf.setFont(TEXT_FONT, 'normal')
     drawPartnerHeader(pdf, partner, { x: rightX, y: 6, width: rightEnd - rightX, height: 32 })
   } else {
@@ -350,20 +360,27 @@ export async function buildAnketaPdf(formData, { partner } = {}) {
   if (photos.length > 0) {
     pdf.addPage()
     const margin = 4
-    const gapBetween = 3
+    const gapBetween = 1
     const cols = photos.length === 1 ? 1 : 2
     const rows = Math.ceil(photos.length / cols)
     const cellW = (PAGE_W - margin * 2 - gapBetween * (cols - 1)) / cols
     const cellH = (PAGE_H - margin * 2 - gapBetween * (rows - 1)) / rows
-    // The whole photo fits in its cell, so a head or feet are never cut off
-    photos.forEach((photo, i) => {
+    // Each photo fills its cell (trimmed at the edges), so there are no white
+    // gaps between photos. A single photo is shown whole.
+    for (const [i, photo] of photos.entries()) {
       const col = i % cols
       const row = Math.floor(i / cols)
       const x = margin + col * (cellW + gapBetween)
       const y = margin + row * (cellH + gapBetween)
-      const { width, height } = fitInBox(photo.width, photo.height, cellW, cellH)
-      pdf.addImage(photo.dataUrl, 'JPEG', x + (cellW - width) / 2, y + (cellH - height) / 2, width, height)
-    })
+      if (photos.length === 1) {
+        const { width, height } = fitInBox(photo.width, photo.height, cellW, cellH)
+        pdf.addImage(photo.dataUrl, 'JPEG', x + (cellW - width) / 2, y + (cellH - height) / 2, width, height)
+      } else {
+        // An odd last photo takes the whole row, so no cell stays empty
+        const w = i === photos.length - 1 && col === 0 ? PAGE_W - margin * 2 : cellW
+        pdf.addImage(await cropToCell(photo, w, cellH), 'JPEG', x, y, w, cellH)
+      }
+    }
   }
 
   return pdf.output('blob')
