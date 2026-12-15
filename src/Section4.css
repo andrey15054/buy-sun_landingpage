@@ -99,6 +99,21 @@
   margin: calc(-1 * clamp(2rem, 4vw, 3.5rem)) 0 clamp(2.5rem, 5vw, 4rem);
 }
 
+/* «При подаче документов в Актау»: two cards under the main ones */
+.section4-subtitle {
+  text-align: center;
+  color: #000;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  font-weight: 700;
+  margin: clamp(2.5rem, 5vw, 4rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.tariffs-grid--two {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: calc((100% - clamp(1.5rem, 3vw, 2.5rem) * 2) / 3 * 2 + clamp(1.5rem, 3vw, 2.5rem));
+  margin: 0 auto;
+}
+
 /* «Опытным кандидатам»: highlighted with a badge */
 .tariff-card--accent {
   background: linear-gradient(160deg, #00a2ff 0%, #0060b0 100%);
@@ -298,6 +313,10 @@
 
   .tariff-card:last-child:nth-child(odd) {
     grid-column: span 1;
+    max-width: 100%;
+  }
+
+  .tariffs-grid--two {
     max-width: 100%;
   }
 
