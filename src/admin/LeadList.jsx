@@ -73,7 +73,7 @@ function LeadList({ onError }) {
                 <span className="cab-row-id">#{lead.id}</span>
                 <span className="cab-row-main">
                   <b>{lead.name || lead.phone}</b>
-                  <small>{TYPE_LABELS[lead.type]}{lead.position ? ` · ${lead.position}` : ''}</small>
+                  <small>{TYPE_LABELS[lead.type]}{lead.position ? ` · ${lead.position}` : ''}{lead.already_registered ? ' · Уже оформлен, не связываться' : ''}</small>
                 </span>
                 <span className="cab-row-phone">{lead.phone}</span>
                 <span className="cab-row-date">{formatDate(lead.created_at)}</span>

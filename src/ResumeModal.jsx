@@ -34,6 +34,7 @@ const emptyForm = {
   studyStart: '',
   studyEnd: '',
   manager: '',
+  alreadyRegistered: false,
   company1: '',
   country1: '',
   position1: '',
@@ -397,23 +398,28 @@ function ResumeModal({ isOpen, onClose }) {
     const from = day(formData.startDay, formData.startMonth)
     const to = day(formData.endDay, formData.endMonth)
     const name = `${formData.firstName} ${formData.lastName}`.trim()
+    const manager = String(formData.manager || '').trim()
     // Two paragraphs: who and the anketa, then the details; empty rows dropped
     const [intro, details] = ru
       ? [
           [`Здравствуйте! Меня зовут ${name}.`,
             sent ? 'Я отправил(а) анкету на сайте buysun.kz.' : 'Анкета на сайте не отправилась, PDF пришлю следующим сообщением.',
-            link && `${t.waLink}: ${link}`],
+            link && `${t.waLink}: ${link}`,
+            formData.alreadyRegistered && 'Я уже оформлен(а) в BUY SUN, анкета для информации — связываться не нужно.'],
           [`Телефон: ${formData.phone}`,
             position && `Вакансия: ${position}`,
-            from && to && `Могу работать: с ${from} по ${to}`],
+            from && to && `Могу работать: с ${from} по ${to}`,
+            manager && `Менеджер: ${manager}`],
         ]
       : [
           [`Hello! My name is ${name}.`,
             sent ? 'I have sent my application form on buysun.kz.' : 'The form on the site was not sent, I will send the PDF in the next message.',
-            link && `${t.waLink}: ${link}`],
+            link && `${t.waLink}: ${link}`,
+            formData.alreadyRegistered && 'I am already registered with BUY SUN, the form is for information — no need to contact me.'],
           [`Phone: ${formData.phone}`,
             position && `Position: ${position}`,
-            from && to && `Available: ${from} – ${to}`],
+            from && to && `Available: ${from} – ${to}`,
+            manager && `Manager: ${manager}`],
         ]
     const wa = whatsappLink([intro, details].map((rows) => rows.filter(Boolean).join('\n')).join('\n\n'), CONTACTS.anketaWhatsapp)
     // Opened right after the send, the new tab may be blocked (it no longer
@@ -763,6 +769,12 @@ function ResumeModal({ isOpen, onClose }) {
                       <label>Окончание учебы (только год)</label>
                       <input type="number" name="studyEnd" value={formData.studyEnd} onChange={handleChange} min="1950" max="2030" />
                     </div>
+                  </div>
+                  <div className="form-group checkbox-group">
+                    <label>
+                      <input type="checkbox" name="alreadyRegistered" checked={Boolean(formData.alreadyRegistered)} onChange={handleChange} />
+                      Я уже оформлен(а) в BUY SUN, заполняю анкету для информации
+                    </label>
                   </div>
                   <div className="form-row">
                     <div className="form-group">

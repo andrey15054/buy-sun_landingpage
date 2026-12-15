@@ -78,9 +78,12 @@ export const SECTIONS = [
       text('instagram', 'Instagram (без @)'),
       select('source', 'Откуда узнал', [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['advertisement', 'Реклама'], ['threads', 'Threads'], ['2gis', '2ГИС'], ['friend', 'Рекомендации друзей'], ['social', 'Социальные сети (старая анкета)'], ['other', 'Другое (старая анкета)']]),
       text('manager', 'Менеджер (указал кандидат)'),
+      { name: 'alreadyRegistered', label: 'Уже оформлен в BUY SUN (анкета для информации, не связываться)', type: 'checkbox', wide: true },
     ],
   },
 ]
+
+const CHECKBOXES = new Set(SECTIONS.flatMap((s) => s.fields.filter((f) => f.type === 'checkbox').map((f) => f.name)))
 
 export const FIELD_NAMES = SECTIONS.flatMap((s) => s.fields.map((f) => f.name))
 
@@ -94,5 +97,5 @@ export const PHOTOS = [
 
 // Every field present, so inputs are always controlled
 export const withAllFields = (answers = {}) => Object.fromEntries(
-  FIELD_NAMES.map((name) => [name, name === 'readyToWorkPermanently' ? Boolean(answers[name]) : (answers[name] ?? '')]),
+  FIELD_NAMES.map((name) => [name, CHECKBOXES.has(name) ? Boolean(answers[name]) : (answers[name] ?? '')]),
 )
