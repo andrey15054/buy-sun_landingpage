@@ -43,8 +43,10 @@ function createDelivery({ prisma, storage, bitrix, mailer, drive = null, amo = n
 
   // A deal, then its note, then the files. What is done is kept (amo_lead_id,
   // amo_note_id), so a retry does not make a second deal or a second note.
+  // Only requests (the short forms) go to amoCRM: anketas go to the agency's
+  // WhatsApp and the cabinet, as Ahmed asked.
   async function toAmo(lead, files) {
-    if (!amo) return { amo_status: 'skipped' }
+    if (!amo || lead.type === 'anketa') return { amo_status: 'skipped' }
     let amoLeadId = lead.amo_lead_id
     let step = 'сделка'
     try {

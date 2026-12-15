@@ -7,6 +7,8 @@ export const CONTACTS = {
   phones: ['+77777599489'],
   // Number the WhatsApp buttons open: digits only, country code first, no "+"
   whatsapp: '77777599489',
+  // Number the candidate's WhatsApp message goes to after sending the anketa
+  anketaWhatsapp: '77026677171',
   telegram: 'https://t.me/buysunkz',
   tiktok: 'https://www.tiktok.com/@buysun.kz',
   instagram: 'https://www.instagram.com/buysun_company/',

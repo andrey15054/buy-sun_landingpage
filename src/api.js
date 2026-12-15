@@ -4,7 +4,7 @@
 import { CONTACTS } from './contacts'
 
 export const WHATSAPP_NUMBER = CONTACTS.whatsapp
-export const whatsappLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+export const whatsappLink = (text, number = WHATSAPP_NUMBER) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`
 
 const UTM_KEY = 'buysun-utm'
 const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']

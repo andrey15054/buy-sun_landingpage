@@ -1,6 +1,6 @@
 const { describe, it, before, after, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
-const { startTestApp, anketaPayload, PDF } = require('./helpers')
+const { startTestApp, anketaPayload } = require('./helpers')
 const { loadConfig } = require('../src/config')
 const { phoneKey } = require('../src/services/amo')
 
@@ -50,41 +50,21 @@ describe('amoCRM', () => {
     assert.equal(callsTo(t, 'PUT', /\/files$/).length, 0)
   })
 
-  it('sends an anketa with its links in the note and the PDF and photos in parts', async () => {
-    t.amoServer.state.partSize = 20
+  it('does not send an anketa: it goes to WhatsApp and the cabinet only', async () => {
     const res = await t.post('/api/leads/anketa', anketaPayload({ answers: { phone: '+77770000101' } }))
     assert.equal(res.status, 201)
     await t.settle()
-    t.amoServer.state.partSize = 1000
 
     const lead = await t.prisma.lead.findFirst({ where: { phone: '+77770000101' }, include: { files: true } })
-    assert.equal(lead.amo_status, 'sent', lead.amo_error)
+    assert.equal(lead.amo_status, 'skipped')
+    assert.equal(lead.amo_lead_id, null)
+    assert.equal(lead.email_status, 'sent') // the other channels still get it
+    assert.equal(lead.files.length, 3)
+    assert.equal(t.amoServer.calls.length, 0)
 
-    const [deal] = callsTo(t, 'POST', '/api/v4/leads/complex')[0].body
-    assert.equal(deal.name, 'Анкета: Ivan Petrov, Официант')
-    assert.equal(deal._embedded.contacts[0].first_name, 'Ivan')
-    assert.equal(deal._embedded.contacts[0].last_name, 'Petrov')
-    assert.deepEqual(deal._embedded.contacts[0].custom_fields_values[1], { field_code: 'EMAIL', values: [{ value: 'ivan@example.com', enum_code: 'WORK' }] })
-
-    const note = callsTo(t, 'POST', /\/notes$/)[0].body[0].params.text
-    assert.ok(note.includes(`https://buysun.kz/admin/#/leads/${lead.id}`))
-    assert.ok(note.includes(`https://buysun.kz/api/a/${lead.share_token}`))
-    assert.match(note, /Город: Алматы/)
-
-    // every file uploaded whole, in parts of 20 bytes, as raw bytes
-    const sessions = callsTo(t, 'POST', '/drive/v1.0/sessions')
-    assert.equal(sessions.length, 3)
-    const pdfSession = sessions.find((s) => s.body.file_name === 'Анкета_Ivan_Petrov.pdf')
-    assert.equal(pdfSession.body.content_type, 'application/pdf')
-    assert.equal(pdfSession.body.file_size, PDF.length)
-    const pdfUpload = [...t.amoServer.uploads.values()].find((u) => u.file_name === 'Анкета_Ivan_Petrov.pdf')
-    assert.ok(pdfUpload.parts.length > 1)
-    assert.deepEqual(Buffer.concat(pdfUpload.parts), PDF)
-    for (const part of callsTo(t, 'POST', /^\/drive\/upload\//)) assert.equal(part.type, 'application/octet-stream')
-
-    const attach = callsTo(t, 'PUT', `/api/v4/leads/${lead.amo_lead_id}/files`)[0]
-    assert.equal(attach.body.length, 3)
-    assert.ok(attach.body.every((f) => /^uuid-\d+$/.test(f.file_uuid)))
+    // a retry from the cabinet does not send it either
+    await t.delivery.deliver(lead.id, { retry: true })
+    assert.equal(t.amoServer.calls.length, 0)
   })
 
   it('links the deal to a contact that already has this phone', async () => {
@@ -107,27 +87,6 @@ describe('amoCRM', () => {
     const [deal] = callsTo(t, 'POST', '/api/v4/leads/complex')[0].body
     assert.equal(deal._embedded.contacts[0].id, undefined)
     assert.equal(deal._embedded.contacts[0].name, '+77015554435')
-  })
-
-  it('keeps the deal and the note when the files fail, and a retry sends only the files', async () => {
-    t.amoServer.fail['/drive/v1.0/sessions'] = 500
-    await t.post('/api/leads/anketa', anketaPayload({ answers: { phone: '+77770000102' } }))
-    await t.settle()
-    let lead = await t.prisma.lead.findFirst({ where: { phone: '+77770000102' } })
-    assert.equal(lead.amo_status, 'failed')
-    assert.ok(lead.amo_lead_id)
-    assert.ok(lead.amo_note_id)
-    assert.match(lead.amo_error, new RegExp(`Сделка #${lead.amo_lead_id} создана, не дошло: файлы`))
-    assert.equal(lead.email_status, 'sent') // the other channels do not wait for amoCRM
-
-    delete t.amoServer.fail['/drive/v1.0/sessions']
-    await t.delivery.deliver(lead.id, { retry: true })
-    lead = await t.prisma.lead.findFirst({ where: { phone: '+77770000102' } })
-    assert.equal(lead.amo_status, 'sent')
-    assert.equal(lead.amo_error, null)
-    assert.equal(callsTo(t, 'POST', '/api/v4/leads/complex').length, 1)
-    assert.equal(callsTo(t, 'POST', /\/notes$/).length, 1)
-    assert.equal(callsTo(t, 'PUT', `/api/v4/leads/${lead.amo_lead_id}/files`).length, 1)
   })
 
   it('says in words when the token is wrong, and makes no deal', async () => {
@@ -156,8 +115,8 @@ describe('amoCRM «Неразобранное»', () => {
   before(async () => { t = await startTestApp({ amoEnabled: true, bitrixEnabled: false, env: { AMO_UNSORTED: 'true', AMO_PIPELINE_ID: '9086726', AMO_STATUS_ID: '73124026' } }) })
   after(async () => { await t.close() })
 
-  it('sends the deal as a form request, still with its note and files', async () => {
-    await t.post('/api/leads/anketa', anketaPayload({ answers: { phone: '+77770000201' } }))
+  it('sends the deal as a form request, still with its note', async () => {
+    await t.post('/api/leads/quick', { name: 'Дана', phone: '+77770000201', consent: true })
     await t.settle()
     const lead = await t.prisma.lead.findFirst({ where: { phone: '+77770000201' } })
     assert.equal(lead.amo_status, 'sent', lead.amo_error)
@@ -166,12 +125,11 @@ describe('amoCRM «Неразобранное»', () => {
     assert.equal(deal.status_id, 73124026)
     const meta = deal._embedded.metadata
     assert.equal(meta.category, 'forms')
-    assert.equal(meta.form_id, 'buysun-anketa')
-    assert.equal(meta.form_name, 'Анкета кандидата')
+    assert.equal(meta.form_id, 'buysun-quick')
+    assert.equal(meta.form_name, 'Заявка «Оставьте заявку»')
     assert.equal(meta.form_page, 'https://buysun.kz')
     assert.equal(meta.form_sent_at, Math.floor(lead.created_at.getTime() / 1000))
     assert.equal(callsTo(t, 'POST', /\/notes$/).length, 1)
-    assert.equal(callsTo(t, 'PUT', /\/files$/).length, 1)
   })
 })
 
