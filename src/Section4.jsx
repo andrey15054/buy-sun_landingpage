@@ -11,12 +11,27 @@ const TARIFFS = [
   {
     label: 'Новым кандидатам',
     price: '240 000 ₸',
-    details: ['Консульский сбор 60 $', 'Услуги визового центра 80 000 ₸'],
+    details: ['Консульский сбор 60 $', 'Услуги визового центра 85 000 ₸'],
   },
   {
     label: 'Опытным кандидатам',
     price: '170 000 ₸',
-    details: ['Консульский сбор 60 $', 'Услуги визового центра 80 000 ₸'],
+    details: ['Консульский сбор 60 $', 'Услуги визового центра 85 000 ₸'],
+    accent: true,
+  },
+]
+
+// Prices when documents are submitted in Aktau (shown under the main cards)
+const AKTAU_TARIFFS = [
+  {
+    label: 'Новым кандидатам',
+    price: '325 000 ₸',
+    details: ['+ консульский сбор 60 $'],
+  },
+  {
+    label: 'Опытным кандидатам',
+    price: '255 000 ₸',
+    details: ['+ консульский сбор 60 $'],
     accent: true,
   },
 ]
@@ -131,6 +146,31 @@ function Section4() {
                 Узнать цену
               </button>
             </motion.div>
+          </motion.div>
+
+          <motion.h3 className="section4-subtitle" variants={titleVariants}>
+            При подаче документов в Актау
+          </motion.h3>
+          <motion.div
+            className="tariffs-grid tariffs-grid--two"
+            variants={containerVariants}
+          >
+            {AKTAU_TARIFFS.map((t) => (
+              <motion.div
+                key={t.label}
+                className={`tariff-card${t.accent ? ' tariff-card--accent' : ''}`}
+                variants={itemVariants}
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.3 }}
+              >
+                <div className="tariff-country">Актау</div>
+                <div className="tariff-client-type">{t.label}</div>
+                <div className="tariff-price">{t.price}</div>
+                <div className="tariff-details">
+                  {t.details.map((d) => <div key={d}>{d}</div>)}
+                </div>
+              </motion.div>
+            ))}
           </motion.div>
         </motion.div>
 
