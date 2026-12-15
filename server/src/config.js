@@ -21,6 +21,7 @@ const envSchema = z.object({
   AMO_PIPELINE_ID: optionalInt,
   AMO_STATUS_ID: optionalInt,
   AMO_RESPONSIBLE_USER_ID: optionalInt,
+  AMO_UNSORTED: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).default('false')),
   SMTP_HOST: optionalString,
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).default('false')),
@@ -80,6 +81,8 @@ function loadConfig(env = process.env) {
           pipelineId: e.AMO_PIPELINE_ID,
           statusId: e.AMO_STATUS_ID,
           responsibleUserId: e.AMO_RESPONSIBLE_USER_ID,
+          unsorted: e.AMO_UNSORTED === 'true',
+          siteUrl: site,
           cabinetUrl: (leadId) => `${site}/admin/#/leads/${leadId}`,
           shareUrl: (token) => `${site}/api/a/${token}`,
         }

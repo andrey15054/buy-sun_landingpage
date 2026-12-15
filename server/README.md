@@ -92,7 +92,10 @@ See `.env.example`. In production `FRONTEND_URL=https://buysun.kz` is required.
 logged. `sudo -u buysun /opt/buysun/current/deploy/amo.sh` (locally
 `node scripts/amo.js`) checks the connection and lists pipelines, stages and
 users for the optional `AMO_PIPELINE_ID`, `AMO_STATUS_ID` (without them: the
-first stage of the main pipeline) and `AMO_RESPONSIBLE_USER_ID`.
+first stage of the main pipeline) and `AMO_RESPONSIBLE_USER_ID`. With
+`AMO_UNSORTED=true` deals come as form requests into «Неразобранное» (set
+`AMO_STATUS_ID` to that stage of the pipeline); a manager accepts them there,
+the note and files are already attached.
 
 Each form becomes a deal tagged `buysun.kz` and the form name, with a contact
 (phone, email, name). If a contact with this phone already exists (last ten
