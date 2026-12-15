@@ -7,6 +7,7 @@ import { loadPdfFonts } from './pdfFonts'
 import { buildAnketaPdf } from './anketaPdf'
 import { PHOTO_FIELDS, loadDraft, saveDraftAnswers, saveDraftPhoto, clearDraft } from './anketaDraft'
 import { sendLead, blobToDataUrl, honeypotProps, whatsappLink } from './api'
+import { CONTACTS } from './contacts'
 import './ResumeModal.css'
 import { POSITIONS, positionRu, positionEn } from './positions'
 
@@ -414,7 +415,7 @@ function ResumeModal({ isOpen, onClose }) {
             position && `Position: ${position}`,
             from && to && `Available: ${from} – ${to}`],
         ]
-    const wa = whatsappLink([intro, details].map((rows) => rows.filter(Boolean).join('\n')).join('\n\n'))
+    const wa = whatsappLink([intro, details].map((rows) => rows.filter(Boolean).join('\n')).join('\n\n'), CONTACTS.anketaWhatsapp)
     // Opened right after the send, the new tab may be blocked (it no longer
     // follows the click); then this page goes to WhatsApp instead
     if (!window.open(wa, '_blank')) window.location.href = wa

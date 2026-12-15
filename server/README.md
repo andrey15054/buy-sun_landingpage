@@ -97,11 +97,12 @@ first stage of the main pipeline) and `AMO_RESPONSIBLE_USER_ID`. With
 `AMO_STATUS_ID` to that stage of the pipeline); a manager accepts them there,
 the note and files are already attached.
 
-Each form becomes a deal tagged `buysun.kz` and the form name, with a contact
-(phone, email, name). If a contact with this phone already exists (last ten
-digits), the deal is linked to it and the note says so. All answers, the
-advertising tags, and for anketas the cabinet link and the PDF link go to a
-note; the PDF and photos go to the deal’s «Файлы». A failed step is retried
+Only the short forms (requests and callbacks) go to amoCRM. Anketas do not
+(`amo_status = skipped`): they reach the agency by the candidate's WhatsApp
+message and stay in the cabinet. Each form becomes a deal tagged `buysun.kz`
+and the form name, with a contact (phone, email, name). If a contact with this
+phone already exists (last ten digits), the deal is linked to it and the note
+says so. All answers and the advertising tags go to a note. A failed step is retried
 every 10 minutes for a day without making a second deal or note
 (`amo_lead_id`, `amo_note_id`). Leads stored before amoCRM was added are not
 sent there (`amo_status = skipped`). A token that expired or was revoked shows
