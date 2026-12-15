@@ -3,7 +3,7 @@ const { fileName } = require('../utils/leadText')
 
 const shortError = (err) => String(err?.message || err).slice(0, 1000)
 
-// Sends a stored lead to Bitrix24, by email and (anketas) to Google Drive, and
+// Sends a stored lead to amoCRM, Bitrix24, by email and (anketas) to Google Drive, and
 // records the outcome of each in the database. The lead itself is already safe in the database, so a
 // failure here never loses it.
 //
@@ -11,7 +11,7 @@ const shortError = (err) => String(err?.message || err).slice(0, 1000)
 // megabytes of files, and a burst of anketas must not fill the memory of a
 // small server. What is not sent yet stays "pending" in the database, and
 // resumePending() picks it up after a restart (deploy, reboot, crash).
-function createDelivery({ prisma, storage, bitrix, mailer, drive = null }) {
+function createDelivery({ prisma, storage, bitrix, mailer, drive = null, amo = null }) {
   async function loadFiles(lead) {
     return Promise.all(lead.files.map(async (file) => ({
       id: file.id,
@@ -37,6 +37,35 @@ function createDelivery({ prisma, storage, bitrix, mailer, drive = null }) {
       return {
         bitrix_status: 'failed',
         bitrix_error: bitrixLeadId ? `Лид #${bitrixLeadId} создан, файлы не прикрепились: ${shortError(err)}` : shortError(err),
+      }
+    }
+  }
+
+  // A deal, then its note, then the files. What is done is kept (amo_lead_id,
+  // amo_note_id), so a retry does not make a second deal or a second note.
+  async function toAmo(lead, files) {
+    if (!amo) return { amo_status: 'skipped' }
+    let amoLeadId = lead.amo_lead_id
+    let step = 'сделка'
+    try {
+      let contact = null
+      if (!amoLeadId) {
+        ;({ leadId: amoLeadId, contact } = await amo.createLead(lead))
+        await prisma.lead.update({ where: { id: lead.id }, data: { amo_lead_id: amoLeadId } })
+      }
+      if (!lead.amo_note_id) {
+        step = 'анкета (примечание)'
+        const noteId = await amo.addNote(amoLeadId, lead, contact)
+        if (noteId) await prisma.lead.update({ where: { id: lead.id }, data: { amo_note_id: noteId } })
+      }
+      step = 'файлы'
+      await amo.attachFiles(amoLeadId, files)
+      return { amo_status: 'sent', amo_error: null }
+    } catch (err) {
+      logger.error('amoCRM delivery failed', { leadId: lead.id, amoLeadId, error: shortError(err) })
+      return {
+        amo_status: 'failed',
+        amo_error: amoLeadId ? `Сделка #${amoLeadId} создана, не дошло: ${step}. ${shortError(err)}` : shortError(err),
       }
     }
   }
@@ -71,15 +100,17 @@ function createDelivery({ prisma, storage, bitrix, mailer, drive = null }) {
     const toBitrixNow = due(lead.bitrix_status)
     const toEmailNow = due(lead.email_status)
     const toDriveNow = due(lead.drive_status)
-    if (!toBitrixNow && !toEmailNow && !toDriveNow) return
+    const toAmoNow = due(lead.amo_status)
+    if (!toBitrixNow && !toEmailNow && !toDriveNow && !toAmoNow) return
     const files = await loadFiles(lead)
-    const [bitrixResult, emailResult, driveResult] = await Promise.all([
+    const [bitrixResult, emailResult, driveResult, amoResult] = await Promise.all([
       toBitrixNow ? toBitrix(lead, files) : {},
       toEmailNow ? toEmail(lead, files) : {},
       toDriveNow ? toDrive(lead, files) : {},
+      toAmoNow ? toAmo(lead, files) : {},
     ])
-    await prisma.lead.update({ where: { id: leadId }, data: { ...bitrixResult, ...emailResult, ...driveResult } })
-    logger.info('Lead delivered', { leadId, bitrix: bitrixResult.bitrix_status, email: emailResult.email_status, drive: driveResult.drive_status })
+    await prisma.lead.update({ where: { id: leadId }, data: { ...bitrixResult, ...emailResult, ...driveResult, ...amoResult } })
+    logger.info('Lead delivered', { leadId, amo: amoResult.amo_status, bitrix: bitrixResult.bitrix_status, email: emailResult.email_status, drive: driveResult.drive_status })
   }
 
   const queue = []
@@ -116,7 +147,7 @@ function createDelivery({ prisma, storage, bitrix, mailer, drive = null }) {
     // At start: everything not yet sent, oldest first
     async resumePending() {
       const pending = await prisma.lead.findMany({
-        where: { OR: [{ bitrix_status: 'pending' }, { email_status: 'pending' }, { drive_status: 'pending' }] },
+        where: { OR: [{ bitrix_status: 'pending' }, { email_status: 'pending' }, { drive_status: 'pending' }, { amo_status: 'pending' }] },
         select: { id: true },
         orderBy: { id: 'asc' },
       })
@@ -125,13 +156,13 @@ function createDelivery({ prisma, storage, bitrix, mailer, drive = null }) {
       return pending.length
     },
 
-    // Bitrix24 or the mail server was down: leads that failed in the last day
+    // amoCRM, Bitrix24 or the mail server was down: leads that failed in the last day
     // are tried again, at most every 10 minutes (the last try is updated_at)
     async retryFailed({ withinMs = 24 * 60 * 60 * 1000, everyMs = 10 * 60 * 1000 } = {}) {
       const now = Date.now()
       const failed = await prisma.lead.findMany({
         where: {
-          OR: [{ bitrix_status: 'failed' }, { email_status: 'failed' }, { drive_status: 'failed' }],
+          OR: [{ bitrix_status: 'failed' }, { email_status: 'failed' }, { drive_status: 'failed' }, { amo_status: 'failed' }],
           created_at: { gt: new Date(now - withinMs) },
           updated_at: { lte: new Date(now - everyMs) },
         },

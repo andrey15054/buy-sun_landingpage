@@ -5,6 +5,7 @@ const { createApp } = require('./app')
 const { createPrisma } = require('./services/prisma')
 const { createStorage } = require('./services/storage')
 const { createBitrix } = require('./services/bitrix')
+const { createAmo } = require('./services/amo')
 const { createMailer } = require('./services/mailer')
 const { createDelivery } = require('./services/delivery')
 const { createGoogleDrive } = require('./services/googleDrive')
@@ -22,21 +23,22 @@ try {
 const prisma = createPrisma(config.databaseUrl)
 const storage = createStorage(config.uploadDir)
 const bitrix = config.bitrix ? createBitrix(config.bitrix) : null
+const amo = config.amo ? createAmo(config.amo) : null
 const mailer = config.mail?.to ? createMailer(config.mail) : null
-if (!bitrix) logger.warn('BITRIX_WEBHOOK_URL is not set: leads will not go to Bitrix24')
+if (!amo) logger.warn('AMO_URL is not set: leads will not go to amoCRM')
 if (!mailer) logger.warn('SMTP_HOST or LEADS_EMAIL_TO is not set: no email copies of leads')
 
 const drive = config.google ? createGoogleDrive({ prisma, ...config.google }) : null
 if (!drive) logger.warn('GOOGLE_CLIENT_ID is not set: anketas are not copied to Google Drive')
 
-const delivery = createDelivery({ prisma, storage, bitrix, mailer, drive })
+const delivery = createDelivery({ prisma, storage, bitrix, mailer, drive, amo })
 const app = createApp({ config, prisma, storage, delivery, drive })
 const stopCleanup = scheduleCleanup({ prisma, storage, retentionDays: config.retentionDays })
 
 const server = app.listen(config.port, config.host, () => {
   logger.info('BUY SUN API started', { host: config.host, port: config.port, env: config.env })
   delivery.resumePending().catch((err) => logger.error('Could not resume deliveries', { error: err.message }))
-  // Leads that did not reach Bitrix24 or email (a service was down) are tried again
+  // Leads that did not reach amoCRM, Bitrix24 or email (a service was down) are tried again
   setInterval(() => delivery.retryFailed().catch((err) => logger.error('Could not retry deliveries', { error: err.message })), 5 * 60 * 1000).unref()
 })
 

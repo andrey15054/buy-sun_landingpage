@@ -16,6 +16,11 @@ const envSchema = z.object({
   FRONTEND_URL: optionalString,
   BITRIX_WEBHOOK_URL: z.preprocess(emptyToUndefined, z.url().optional()),
   BITRIX_ASSIGNED_BY_ID: optionalInt,
+  AMO_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  AMO_TOKEN: optionalString,
+  AMO_PIPELINE_ID: optionalInt,
+  AMO_STATUS_ID: optionalInt,
+  AMO_RESPONSIBLE_USER_ID: optionalInt,
   SMTP_HOST: optionalString,
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: z.preprocess(emptyToUndefined, z.enum(['true', 'false']).default('false')),
@@ -43,6 +48,11 @@ function loadConfig(env = process.env) {
     throw new Error('Invalid configuration: FRONTEND_URL is required in production')
   }
 
+  if (e.AMO_URL && !e.AMO_TOKEN) {
+    throw new Error('Invalid configuration: AMO_TOKEN is required with AMO_URL')
+  }
+  const site = allowedOrigins[0] || 'http://localhost:5173'
+
   return {
     env: e.NODE_ENV,
     isProduction,
@@ -60,6 +70,18 @@ function loadConfig(env = process.env) {
           webhookUrl: e.BITRIX_WEBHOOK_URL.replace(/\/$/, ''),
           assignedById: e.BITRIX_ASSIGNED_BY_ID,
           cabinetUrl: (leadId) => `${allowedOrigins[0] || 'http://localhost:5173'}/admin/#/leads/${leadId}`,
+        }
+      : null,
+    // amoCRM: deals with contact, answers in a note, PDF and photos in «Файлы»
+    amo: e.AMO_URL
+      ? {
+          baseUrl: new URL(e.AMO_URL).origin,
+          token: e.AMO_TOKEN,
+          pipelineId: e.AMO_PIPELINE_ID,
+          statusId: e.AMO_STATUS_ID,
+          responsibleUserId: e.AMO_RESPONSIBLE_USER_ID,
+          cabinetUrl: (leadId) => `${site}/admin/#/leads/${leadId}`,
+          shareUrl: (token) => `${site}/api/a/${token}`,
         }
       : null,
     // With SMTP alone the server can still send problem alerts (ALERT_EMAIL_TO);

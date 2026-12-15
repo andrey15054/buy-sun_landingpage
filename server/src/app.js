@@ -27,7 +27,7 @@ function createApp({ config, prisma, storage, delivery, drive = null }) {
 
   const leads = createLeadService({ prisma, storage })
   const bitrixPortal = config.bitrix ? new URL(config.bitrix.webhookUrl).origin : null
-  const leadAdmin = createLeadAdmin({ prisma, storage, bitrixPortal })
+  const leadAdmin = createLeadAdmin({ prisma, storage, bitrixPortal, amoPortal: config.amo?.baseUrl || null })
   app.use('/api', originCheck(config.allowedOrigins))
   app.use('/api/admin', adminRouter({ config, prisma, storage, leadAdmin, templates: createTemplates({ prisma }), delivery, drive }))
   app.use('/api', leadsRouter({ config, leads, delivery }))

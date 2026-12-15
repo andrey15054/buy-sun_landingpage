@@ -10,6 +10,7 @@ const { createApp } = require('../src/app')
 const { createPrisma } = require('../src/services/prisma')
 const { createStorage } = require('../src/services/storage')
 const { createBitrix } = require('../src/services/bitrix')
+const { createAmo } = require('../src/services/amo')
 const { createMailer } = require('../src/services/mailer')
 const { createDelivery } = require('../src/services/delivery')
 const { createGoogleDrive } = require('../src/services/googleDrive')
@@ -56,6 +57,66 @@ function startFakeBitrix() {
   })
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => {
     resolve({ url: `http://127.0.0.1:${server.address().port}/rest/1/secret`, calls, handlers, close: () => server.close() })
+  }))
+}
+
+// Fake amoCRM: API v4 and the file storage. `contacts` answers the phone
+// search, `fail[path]` makes a path answer with that HTTP status,
+// `partSize` is the file part size the storage asks for.
+function startFakeAmo() {
+  const calls = []
+  const contacts = []
+  const fail = {}
+  const uploads = new Map()
+  const state = { partSize: 1000, nextLead: 500, nextNote: 900, nextUpload: 1 }
+  const server = http.createServer((req, res) => {
+    const chunks = []
+    req.on('data', (c) => chunks.push(c))
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks)
+      const url = new URL(req.url, 'http://x')
+      const base = `http://127.0.0.1:${server.address().port}`
+      const isJson = (req.headers['content-type'] || '').includes('json')
+      const body = isJson ? JSON.parse(raw.toString() || 'null') : raw
+      calls.push({ method: req.method, path: url.pathname, query: url.search, auth: req.headers.authorization || '', type: req.headers['content-type'] || '', body })
+      const send = (status, data) => {
+        res.writeHead(status, { 'Content-Type': 'application/hal+json' })
+        res.end(data === undefined ? '' : JSON.stringify(data))
+      }
+      if (req.headers.authorization !== 'Bearer amo-token') return send(401, { title: 'Unauthorized' })
+      const failWith = Object.entries(fail).find(([path]) => url.pathname.startsWith(path))
+      if (failWith) return send(failWith[1], { title: 'Fake failure' })
+      const p = url.pathname
+      if (req.method === 'GET' && p === '/api/v4/contacts') {
+        return contacts.length ? send(200, { _embedded: { contacts } }) : send(204)
+      }
+      if (req.method === 'POST' && p === '/api/v4/leads/complex') {
+        return send(200, body.map((deal) => ({ id: state.nextLead++, contact_id: deal._embedded?.contacts?.[0]?.id || 77, request_id: ['0'], merged: false })))
+      }
+      if (req.method === 'POST' && /^\/api\/v4\/leads\/\d+\/notes$/.test(p)) {
+        return send(200, { _embedded: { notes: body.map(() => ({ id: state.nextNote++ })) } })
+      }
+      if (req.method === 'GET' && p === '/api/v4/account') return send(200, { id: 1, name: 'BUY SUN', drive_url: `${base}/drive/` })
+      if (req.method === 'POST' && p === '/drive/v1.0/sessions') {
+        const id = state.nextUpload++
+        uploads.set(id, { ...body, parts: [] })
+        return send(200, { session_id: id, upload_url: `${base}/drive/upload/${id}`, max_part_size: state.partSize, max_file_size: 314572800 })
+      }
+      if (req.method === 'POST' && p.startsWith('/drive/upload/')) {
+        const id = Number(p.split('/').pop())
+        const upload = uploads.get(id)
+        upload.parts.push(raw)
+        const got = upload.parts.reduce((n, b) => n + b.length, 0)
+        if (got < upload.file_size) return send(200, { session_id: id, next_url: `${base}/drive/upload/${id}` })
+        upload.uuid = `uuid-${id}`
+        return send(200, { uuid: upload.uuid, version_uuid: `v-${id}`, name: upload.file_name, size: got })
+      }
+      if (req.method === 'PUT' && /^\/api\/v4\/leads\/\d+\/files$/.test(p)) return send(202)
+      send(404, { title: 'Not found' })
+    })
+  })
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => {
+    resolve({ url: `http://127.0.0.1:${server.address().port}`, calls, contacts, fail, uploads, state, close: () => server.close() })
   }))
 }
 
@@ -125,10 +186,11 @@ function startFakeGoogle() {
   }))
 }
 
-async function startTestApp({ env = {}, bitrixEnabled = true, mailEnabled = true, google = false } = {}) {
+async function startTestApp({ env = {}, bitrixEnabled = true, mailEnabled = true, google = false, amoEnabled = false } = {}) {
   await prepareDatabase()
   const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'buysun-uploads-'))
   const bitrixServer = await startFakeBitrix()
+  const amoServer = amoEnabled ? await startFakeAmo() : null
   const config = loadConfig({
     NODE_ENV: 'test',
     DATABASE_URL: TEST_URL,
@@ -138,6 +200,8 @@ async function startTestApp({ env = {}, bitrixEnabled = true, mailEnabled = true
     SMTP_HOST: mailEnabled ? 'smtp.test' : '',
     LEADS_EMAIL_TO: 'leads@buysun.test',
     MAIL_FROM: 'site@buysun.test',
+    AMO_URL: amoServer ? amoServer.url : '',
+    AMO_TOKEN: amoServer ? 'amo-token' : '',
     ...env,
   })
   const prisma = createPrisma(TEST_URL)
@@ -153,13 +217,14 @@ async function startTestApp({ env = {}, bitrixEnabled = true, mailEnabled = true
     },
   }
   const bitrix = config.bitrix ? createBitrix(config.bitrix) : null
+  const amo = config.amo ? createAmo(config.amo) : null
   const mailer = config.mail?.to ? createMailer(config.mail, { transporter }) : null
 
   const googleServer = google ? await startFakeGoogle() : null
   const drive = googleServer
     ? createGoogleDrive({ prisma, clientId: 'client-1', clientSecret: 'secret-1', redirectUri: `${SITE}/api/admin/google/callback`, urls: googleServer.urls })
     : null
-  const delivery = createDelivery({ prisma, storage, bitrix, mailer, drive })
+  const delivery = createDelivery({ prisma, storage, bitrix, mailer, drive, amo })
 
   const app = createApp({ config, prisma, storage, delivery, drive })
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)) })
@@ -202,10 +267,11 @@ async function startTestApp({ env = {}, bitrixEnabled = true, mailEnabled = true
   }
 
   return {
-    config, prisma, storage, uploadDir, bitrixServer, googleServer, mails, mailBehaviour, post, settle, delivery, cabinet, base,
+    config, prisma, storage, uploadDir, bitrixServer, amoServer, googleServer, mails, mailBehaviour, post, settle, delivery, cabinet, base,
     async close() {
       await new Promise((resolve) => server.close(resolve))
       bitrixServer.close()
+      amoServer?.close()
       googleServer?.close()
       await prisma.$disconnect()
       fs.rmSync(uploadDir, { recursive: true, force: true })

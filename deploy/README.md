@@ -27,7 +27,7 @@ back by itself after a reboot.
    `REPO_URL=git@github.com:andrey15054/buy-sun_landingpage.git`: it prints a key
    that the owner adds in Settings → Deploy keys (read-only).
 3. **Work email** for lead copies and problem alerts, and an SMTP mailbox to send from.
-4. **Bitrix24** incoming webhook with the CRM scope (see `server/README.md`).
+4. **amoCRM** account address and long-lived token (see `server/README.md`).
 5. **Off-site backup storage**: any place rclone supports (PS.kz object storage,
    Google Drive, Yandex Disk), set up as an rclone *crypt* remote.
 
@@ -67,7 +67,7 @@ hosting control panel has a console (VNC) that does not go through SSH.
 
 Then:
 
-1. Fill in Bitrix24, SMTP and emails in `/opt/buysun/shared/server.env`,
+1. Fill in amoCRM, SMTP and emails in `/opt/buysun/shared/server.env`,
    `systemctl restart buysun-api`.
 2. Check the new server before switching the domain:
    `curl -k --resolve buysun.kz:443:<server ip> https://buysun.kz/api/health`.
@@ -84,8 +84,8 @@ Then:
 
 ## Managers and the cabinet
 
-The cabinet is at `https://buysun.kz/admin/`; every anketa in Bitrix24 has a
-link “Открыть и исправить анкету в кабинете”.
+The cabinet is at `https://buysun.kz/admin/`; every anketa in amoCRM has a
+link to it in the deal’s note.
 
 The setup script creates the first manager, `buysun@gmail.com` (another one:
 `ADMIN_EMAIL=… ADMIN_NAME=…` before `setup-server.sh`). Its temporary password

@@ -9,7 +9,7 @@ const PAGE_SIZE = 30
 const FILE_LABELS = { pdf: 'PDF анкеты', selfie: 'фото лица', full_body: 'фото в полный рост', additional: 'доп. фото', additional2: 'доп. фото 2', additional3: 'доп. фото 3' }
 
 // Leads for the manager cabinet: list, one lead, saving an edited anketa
-function createLeadAdmin({ prisma, storage, bitrixPortal }) {
+function createLeadAdmin({ prisma, storage, bitrixPortal, amoPortal = null }) {
   const bitrixUrl = (lead) => (bitrixPortal && lead.bitrix_lead_id
     ? `${bitrixPortal}/crm/lead/details/${lead.bitrix_lead_id}/`
     : null)
@@ -34,6 +34,9 @@ function createLeadAdmin({ prisma, storage, bitrixPortal }) {
       created_at: lead.created_at,
       updated_at: lead.updated_at,
       version: lead.events[0]?.id ?? 0,
+      amo_status: lead.amo_status,
+      amo_error: lead.amo_error,
+      amo_url: amoPortal && lead.amo_lead_id ? `${amoPortal}/leads/detail/${lead.amo_lead_id}` : null,
       bitrix_status: lead.bitrix_status,
       bitrix_error: lead.bitrix_error,
       bitrix_url: bitrixUrl(lead),
@@ -88,6 +91,7 @@ function createLeadAdmin({ prisma, storage, bitrixPortal }) {
           position: l.type === 'anketa' ? positionLabel(l.answers) : '',
           created_at: l.created_at,
           updated_at: l.updated_at,
+          amo_status: l.amo_status,
           bitrix_status: l.bitrix_status,
           email_status: l.email_status,
           drive_status: l.drive_status,

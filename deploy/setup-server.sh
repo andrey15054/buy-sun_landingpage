@@ -157,8 +157,11 @@ BACKUP_KEEP_DAYS=14
 BACKUP_REMOTE=
 
 # Fill in, then: sudo systemctl restart buysun-api
-BITRIX_WEBHOOK_URL=
-BITRIX_ASSIGNED_BY_ID=
+AMO_URL=
+AMO_TOKEN=
+AMO_PIPELINE_ID=
+AMO_STATUS_ID=
+AMO_RESPONSIBLE_USER_ID=
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_SECURE=false
@@ -275,7 +278,7 @@ ufw --force enable >/dev/null
 
 echo
 echo "Done. Next:"
-echo "  1. Fill in Bitrix24 and SMTP in $APP_DIR/shared/server.env, then: systemctl restart buysun-api"
+echo "  1. Fill in amoCRM and SMTP in $APP_DIR/shared/server.env, then: systemctl restart buysun-api"
 echo "  2. Point $DOMAIN and www.$DOMAIN (A records) to this server; Caddy gets the certificate itself"
 echo "  3. Off-site backups: rclone config (as $APP_USER), set BACKUP_REMOTE, then run"
 echo "     sudo -u $APP_USER $APP_DIR/current/server/scripts/restore-test.sh --remote after the first night"
