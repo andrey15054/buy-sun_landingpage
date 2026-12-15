@@ -35,6 +35,7 @@ describe('amoCRM', () => {
     const [deal] = callsTo(t, 'POST', '/api/v4/leads/complex')[0].body
     assert.equal(deal.name, 'Заявка с сайта: Айгерим')
     assert.deepEqual(deal.tags_to_add, [{ name: 'buysun.kz' }, { name: 'Заявка «Оставьте заявку»' }])
+    assert.equal(deal._embedded.metadata, undefined) // not «Неразобранное» unless asked
     const contact = deal._embedded.contacts[0]
     assert.equal(contact.first_name, 'Айгерим')
     assert.deepEqual(contact.custom_fields_values, [{ field_code: 'PHONE', values: [{ value: '+77771234567', enum_code: 'MOB' }] }])
@@ -150,11 +151,42 @@ describe('amoCRM', () => {
   })
 })
 
+describe('amoCRM «Неразобранное»', () => {
+  let t
+  before(async () => { t = await startTestApp({ amoEnabled: true, bitrixEnabled: false, env: { AMO_UNSORTED: 'true', AMO_PIPELINE_ID: '9086726', AMO_STATUS_ID: '73124026' } }) })
+  after(async () => { await t.close() })
+
+  it('sends the deal as a form request, still with its note and files', async () => {
+    await t.post('/api/leads/anketa', anketaPayload({ answers: { phone: '+77770000201' } }))
+    await t.settle()
+    const lead = await t.prisma.lead.findFirst({ where: { phone: '+77770000201' } })
+    assert.equal(lead.amo_status, 'sent', lead.amo_error)
+    const [deal] = callsTo(t, 'POST', '/api/v4/leads/complex')[0].body
+    assert.equal(deal.pipeline_id, 9086726)
+    assert.equal(deal.status_id, 73124026)
+    const meta = deal._embedded.metadata
+    assert.equal(meta.category, 'forms')
+    assert.equal(meta.form_id, 'buysun-anketa')
+    assert.equal(meta.form_name, 'Анкета кандидата')
+    assert.equal(meta.form_page, 'https://buysun.kz')
+    assert.equal(meta.form_sent_at, Math.floor(lead.created_at.getTime() / 1000))
+    assert.equal(callsTo(t, 'POST', /\/notes$/).length, 1)
+    assert.equal(callsTo(t, 'PUT', /\/files$/).length, 1)
+  })
+})
+
 describe('amoCRM settings', () => {
   const base = { NODE_ENV: 'test', DATABASE_URL: 'postgresql://x', FRONTEND_URL: 'https://buysun.kz' }
 
   it('is off without AMO_URL', () => {
     assert.equal(loadConfig(base).amo, null)
+  })
+
+  it('sends to the pipeline stage unless AMO_UNSORTED is true', () => {
+    const on = { ...base, AMO_URL: 'https://buysun.amocrm.ru', AMO_TOKEN: 'x' }
+    assert.equal(loadConfig(on).amo.unsorted, false)
+    assert.equal(loadConfig({ ...on, AMO_UNSORTED: 'true' }).amo.unsorted, true)
+    assert.throws(() => loadConfig({ ...on, AMO_UNSORTED: 'yes' }), /AMO_UNSORTED/)
   })
 
   it('needs the token and keeps only the address of the account', () => {

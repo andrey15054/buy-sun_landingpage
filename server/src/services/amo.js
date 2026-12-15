@@ -12,7 +12,7 @@ const phoneKey = (value) => digits(value).slice(-10)
 // A lead from the site becomes a deal («сделка») with its contact. The answers go
 // to a note, the PDF and photos to the deal's «Файлы». If the phone is already
 // in amoCRM, the deal is linked to that contact instead of a new one.
-function createAmo({ baseUrl, token, pipelineId, statusId, responsibleUserId, cabinetUrl, shareUrl },
+function createAmo({ baseUrl, token, pipelineId, statusId, responsibleUserId, unsorted = false, siteUrl = '', cabinetUrl, shareUrl },
   { fetchImpl = fetch, timeoutMs = 30000 } = {}) {
   const auth = { Authorization: `Bearer ${token}` }
 
@@ -90,6 +90,18 @@ function createAmo({ baseUrl, token, pipelineId, statusId, responsibleUserId, ca
       if (isAnketa && answers.lastName) newContact.last_name = answers.lastName
       if (responsibleUserId) newContact.responsible_user_id = responsibleUserId
       deal._embedded = { contacts: [newContact] }
+    }
+    // «Неразобранное»: amoCRM puts a deal there only as a request from a form;
+    // a manager then accepts or declines it
+    if (unsorted) {
+      deal._embedded.metadata = {
+        category: 'forms',
+        form_id: `buysun-${lead.type}`,
+        form_name: TYPE_LABELS[lead.type] || lead.type,
+        form_page: siteUrl,
+        referer: siteUrl,
+        form_sent_at: Math.floor(new Date(lead.created_at || Date.now()).getTime() / 1000),
+      }
     }
     return deal
   }
