@@ -91,3 +91,24 @@ describe('oneAtATime (anketas taken a few at a time)', () => {
     assert.deepEqual(started, ['a', 'c', 'd'], 'the slot is free again')
   })
 })
+
+describe('anketa «Уже оформлен в BUY SUN»', () => {
+  const { anketaRows } = require('../src/utils/anketaFields')
+  const { anketaSchema } = require('../src/utils/validation')
+
+  it('shows the mark first and the manager among the rows', () => {
+    const rows = anketaRows({ firstName: 'Ivan', alreadyRegistered: true, manager: 'Айгерим' })
+    assert.deepEqual(rows[0], ['Уже оформлен в BUY SUN', 'Да, анкета для информации — не связываться'])
+    assert.ok(rows.some(([label, value]) => label === 'Менеджер (указал кандидат)' && value === 'Айгерим'))
+  })
+
+  it('has no row without the tick', () => {
+    assert.ok(!anketaRows({ firstName: 'Ivan', alreadyRegistered: false }).some(([label]) => label === 'Уже оформлен в BUY SUN'))
+  })
+
+  it('keeps the tick from the form', () => {
+    const parsed = anketaSchema.safeParse(anketaPayload({ answers: { alreadyRegistered: true } }))
+    assert.ok(parsed.success, JSON.stringify(parsed.error?.issues))
+    assert.equal(parsed.data.answers.alreadyRegistered, true)
+  })
+})

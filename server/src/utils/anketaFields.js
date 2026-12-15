@@ -9,10 +9,10 @@ const ANKETA_KEYS = [
   'turkish', 'additionalLanguage', 'additionalLanguageLevel', 'institution', 'specialty', 'studyStart',
   'studyEnd', 'company1', 'country1', 'position1', 'workStart1', 'workEnd1', 'company2', 'country2',
   'position2', 'workStart2', 'workEnd2', 'company3', 'country3', 'position3', 'workStart3', 'workEnd3',
-  'fatherName', 'motherName', 'hobbies', 'courses', 'manager', 'source',
+  'fatherName', 'motherName', 'hobbies', 'courses', 'manager', 'source', 'alreadyRegistered',
 ]
 
-const BOOLEAN_FIELDS = new Set(['readyToWorkPermanently'])
+const BOOLEAN_FIELDS = new Set(['readyToWorkPermanently', 'alreadyRegistered'])
 
 // The form stores codes; managers should read words
 const OPTION_LABELS = {
@@ -80,6 +80,8 @@ const language = (level, name = '') => [name, clean(level)].filter(Boolean).join
 // Rows in the order a manager reads them: who, what job and when, contacts,
 // personal details, languages, education, experience, the rest
 const DISPLAY = [
+  // The candidate is already a BUY SUN client: the anketa is for information
+  ['Уже оформлен в BUY SUN', (a) => (a.alreadyRegistered ? 'Да, анкета для информации — не связываться' : '')],
   ['Имя', (a) => clean(a.firstName)],
   ['Фамилия', (a) => clean(a.lastName)],
   ['Желаемая вакансия', option('desiredPosition')],

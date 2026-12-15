@@ -89,6 +89,7 @@ function createLeadAdmin({ prisma, storage, bitrixPortal, amoPortal = null }) {
           name: l.name,
           phone: l.phone,
           position: l.type === 'anketa' ? positionLabel(l.answers) : '',
+          already_registered: Boolean(l.answers?.alreadyRegistered),
           created_at: l.created_at,
           updated_at: l.updated_at,
           amo_status: l.amo_status,
