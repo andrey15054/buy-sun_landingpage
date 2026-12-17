@@ -14,7 +14,8 @@ function errorHandler(err, req, res, _next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Неверный формат запроса' })
   }
-  if (err.expose && err.status >= 400 && err.status < 500) {
+  // 5xx only when the code wrote a message for people (Claude not connected)
+  if (err.expose && err.status >= 400 && err.status < 600) {
     return res.status(err.status).json({ error: err.message })
   }
   logger.error('Request failed', { path: req.path, error: err.message, stack: err.stack })

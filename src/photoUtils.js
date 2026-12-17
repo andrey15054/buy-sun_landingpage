@@ -128,6 +128,26 @@ export const cropRoundPhoto = (photo, background) => cropSelfie(photo, { round: 
 
 export const cropSquarePhoto = (photo) => cropSelfie(photo)
 
+// The photo cut to fill a cell of the given proportions completely, so the
+// photo page has no white gaps. Sides are trimmed evenly; top and bottom are
+// trimmed more from the bottom (y 0.35), where there are feet, not faces.
+export const cropToCell = async ({ dataUrl, width, height }, cellWidth, cellHeight) => {
+  const img = await loadImage(dataUrl)
+  const cellRatio = cellWidth / cellHeight
+  let sw = width
+  let sh = height
+  if (width / height > cellRatio) sw = height * cellRatio
+  else sh = width / cellRatio
+  const sx = (width - sw) / 2
+  const sy = (height - sh) * 0.35
+  const scale = Math.min(1, 1400 / Math.max(sw, sh))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(sw * scale)
+  canvas.height = Math.round(sh * scale)
+  canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
+  return canvasToJpeg(canvas, 0.88)
+}
+
 export const fitInBox = (width, height, boxWidth, boxHeight) => {
   const scale = Math.min(boxWidth / width, boxHeight / height)
   return { width: width * scale, height: height * scale }

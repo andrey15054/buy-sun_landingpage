@@ -31,7 +31,7 @@ function nextStep(user, session) {
   return null
 }
 
-function adminRouter({ config, prisma, storage, leadAdmin, templates, delivery = null, drive = null }) {
+function adminRouter({ config, prisma, storage, leadAdmin, templates, delivery = null, drive = null, claude = null }) {
   const router = express.Router()
   const strict = config.isProduction
   const json = express.json({ limit: '20kb' })
@@ -323,6 +323,37 @@ function adminRouter({ config, prisma, storage, leadAdmin, templates, delivery =
         await prisma.lead.update({ where: { id: lead.id }, data: { drive_status: 'pending', drive_error: null } })
         delivery.enqueue(lead.id)
       }
+    } catch (err) { next(err) }
+  })
+
+  // ---- Claude: suggested corrections to an anketa ----
+
+  // Every request is paid: a few dozen in 10 minutes is plenty for one person
+  const claudeLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    limit: strict ? 30 : 1000,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    keyGenerator: (req) => `user:${req.user.id}`,
+    message: { error: 'Слишком много запросов к Claude. Подождите 10 минут.' },
+  })
+  const claudeSchema = z.object({
+    instruction: z.string().trim().min(1, 'Напишите, что поправить').max(2000),
+    fields: z.array(z.object({
+      name: z.string().max(60),
+      label: z.string().max(200),
+      value: z.string().max(4000),
+      options: z.array(z.tuple([z.string().max(60), z.string().max(200)])).max(60).optional(),
+    })).min(1).max(120),
+  })
+
+  router.post('/leads/:id/claude', loadSession, requireFull, claudeLimiter, express.json({ limit: '200kb' }), async (req, res, next) => {
+    try {
+      if (!claude) throw fail(503, 'Claude не подключён: нужен ключ ANTHROPIC_API_KEY в настройках сервера')
+      const body = claudeSchema.parse(req.body)
+      const result = await claude.suggest(body)
+      logger.info('Claude suggested anketa changes', { leadId: leadId(req), userId: req.user.id, changes: result.changes.length })
+      res.json(result)
     } catch (err) { next(err) }
   })
 

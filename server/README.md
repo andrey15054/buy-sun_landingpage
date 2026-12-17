@@ -127,6 +127,15 @@ once in the cabinet («Google Диск» at the top). Each anketa becomes a fold
 Drive by hand is made again. The scope is `drive.file`: the site sees only the
 files it made. On connecting, every anketa already stored is copied.
 
+**Claude.** `ANTHROPIC_API_KEY` (console.anthropic.com → API keys; billed
+by usage), optional `CLAUDE_MODEL` (default `claude-opus-5-5`). On an anketa
+page in the cabinet a manager writes what to fix («переведи на английский»,
+«найди ошибки»); `POST /api/admin/leads/:id/claude` sends the anketa fields
+without phone, email and Instagram to Claude and returns suggested field
+changes. Nothing is saved until the manager applies them and saves the anketa.
+30 requests per manager per 10 minutes. Without the key the cabinet shows
+«Claude не подключён».
+
 **Retention.** `RETENTION_DAYS=365` deletes leads and their files older than a
 year, once a day. Empty keeps everything; the period is the client’s decision
 (personal data).

@@ -3,6 +3,7 @@ import { api } from './api'
 import { formatDate } from './common'
 import { buildAnketaPdf } from '../anketaPdf'
 import { downloadBlob, pdfName } from './download'
+import patikaLogoUrl from './partnerForms/patika.png'
 
 const EMPTY = { name: '', header: '', contacts: '', logo: null }
 const MAX_LOGO_BYTES = 900 * 1024
@@ -17,6 +18,18 @@ const loadImage = (src) => new Promise((resolve, reject) => {
 const withSize = async (dataUrl) => {
   const img = await loadImage(dataUrl)
   return { dataUrl, width: img.naturalWidth, height: img.naturalHeight }
+}
+
+// A picture file of the site as a data URL with its size (for the PDF)
+async function imageFromUrl(url) {
+  const blob = await (await fetch(url)).blob()
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = reject
+    reader.readAsDataURL(blob)
+  })
+  return withSize(dataUrl)
 }
 
 // Where the drawing is: skips transparent and white margins around a logo,
@@ -179,6 +192,22 @@ function PartnerPanel({ build, waiting, dirty, onError }) {
     }
   }
 
+  // The anketa for PATIKA: their logo on top, the BUY SUN logo under it
+  const downloadPatika = async () => {
+    setWorking('patika')
+    setStatus(null)
+    try {
+      const { answers, photos } = build()
+      const logo = await imageFromUrl(patikaLogoUrl)
+      const blob = await buildAnketaPdf({ ...answers, ...photos }, { partner: { logo, header: '', contacts: '', withBuySun: true } })
+      downloadBlob(blob, pdfName(answers, 'Patika'))
+    } catch {
+      setStatus({ ok: false, text: 'Не удалось создать анкету для Patika. Попробуйте ещё раз.' })
+    } finally {
+      setWorking('')
+    }
+  }
+
   const save = async () => {
     if (!draft.name.trim()) return setStatus({ ok: false, text: 'Укажите название партнёра, чтобы сохранить шаблон.' })
     setWorking('save')
@@ -297,6 +326,16 @@ function PartnerPanel({ build, waiting, dirty, onError }) {
         </div>
         <button type="button" className="cab-btn secondary" onClick={downloadTayga} disabled={waiting || Boolean(working)}>
           {working === 'tayga' ? 'Заполняем бланк…' : 'Анкета TAYGA GRUP (Word)'}
+        </button>
+      </div>
+
+      <div className="cab-partner-forms">
+        <div>
+          <span className="cab-preview-title">Patika</span>
+          <p className="cab-hint">Анкета в нашем оформлении: вверху логотип Patika, под ним логотип BUY SUN. Телефон, email и Instagram кандидата в файл не попадают.</p>
+        </div>
+        <button type="button" className="cab-btn secondary" onClick={downloadPatika} disabled={waiting || Boolean(working)}>
+          {working === 'patika' ? 'Создаём PDF…' : 'Анкета для Patika (PDF)'}
         </button>
       </div>
     </section>

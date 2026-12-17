@@ -9,6 +9,7 @@ import { buildAnketaPdf } from '../anketaPdf'
 import { blobToDataUrl } from '../api'
 import PartnerPanel from './PartnerPanel'
 import CanvaButton from './CanvaButton'
+import ClaudePanel from './ClaudePanel'
 
 const PHOTO_TEXTS = {
   photoProcessing: 'Обрабатываем фото…',
@@ -104,6 +105,11 @@ function LeadPage({ id, onError }) {
           {lead.type === 'anketa' && (
             <button type="button" className="cab-btn secondary" onClick={() => document.getElementById('partner')?.scrollIntoView({ behavior: 'smooth' })}>
               Для партнёра
+            </button>
+          )}
+          {lead.type === 'anketa' && (
+            <button type="button" className="cab-btn secondary" onClick={() => document.getElementById('claude')?.scrollIntoView({ behavior: 'smooth' })}>
+              Claude
             </button>
           )}
           {lead.drive_url && <a className="cab-btn secondary" href={lead.drive_url} target="_blank" rel="noopener noreferrer">Папка на Google Диске</a>}
@@ -293,6 +299,12 @@ function AnketaEditor({ lead, onSaved, onError, builder }) {
         </div>
       </form>
       <PartnerPanel build={() => ({ answers, photos })} waiting={busy || loadFailed} dirty={dirty} onError={onError} />
+      <ClaudePanel
+        leadId={lead.id}
+        answers={answers}
+        onError={onError}
+        onApply={(values) => { setAnswers((a) => ({ ...a, ...values })); setMessage(null) }}
+      />
     </>
   )
 }

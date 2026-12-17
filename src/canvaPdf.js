@@ -1,5 +1,5 @@
 import { applyPdfFonts } from './pdfFonts'
-import { cropSquarePhoto, fitInBox } from './photoUtils'
+import { cropSquarePhoto, cropToCell, fitInBox } from './photoUtils'
 import { positionEn } from './positions'
 
 // The anketa for editing in Canva. Canva turns real text in a PDF into text
@@ -148,18 +148,30 @@ export async function buildCanvaPdf(formData) {
     col.y += 7
   }
 
-  // Full body and additional photo, each whole, on their own page, as in the anketa
+  // Full body and additional photos on their own page, two by two with no
+  // gaps, as in the agency's anketas: each photo fills its cell (trimmed at
+  // the edges); an odd last photo takes the whole row; a single one is whole
   const photos = [formData.fullBodyPhoto, formData.additionalPhoto1, formData.additionalPhoto2, formData.additionalPhoto3].filter(Boolean)
   if (photos.length > 0) {
     pdf.addPage()
-    const slotWidth = pageWidth - margin * 2
-    const slotHeight = (pageHeight - margin * 2 - (photos.length - 1) * 6) / photos.length
-    photos.forEach((photo, i) => {
-      const size = fitInBox(photo.width, photo.height, slotWidth, slotHeight)
-      const x = (pageWidth - size.width) / 2
-      const y = margin + i * (slotHeight + 6) + (slotHeight - size.height) / 2
-      pdf.addImage(photo.dataUrl, 'JPEG', x, y, size.width, size.height)
-    })
+    const gap = 1
+    const cols = photos.length === 1 ? 1 : 2
+    const rows = Math.ceil(photos.length / cols)
+    const cellW = (pageWidth - margin * 2 - gap * (cols - 1)) / cols
+    const cellH = (pageHeight - margin * 2 - gap * (rows - 1)) / rows
+    for (const [i, photo] of photos.entries()) {
+      const col = i % cols
+      const row = Math.floor(i / cols)
+      const x = margin + col * (cellW + gap)
+      const y = margin + row * (cellH + gap)
+      if (photos.length === 1) {
+        const size = fitInBox(photo.width, photo.height, cellW, cellH)
+        pdf.addImage(photo.dataUrl, 'JPEG', x + (cellW - size.width) / 2, y + (cellH - size.height) / 2, size.width, size.height)
+      } else {
+        const w = i === photos.length - 1 && col === 0 ? pageWidth - margin * 2 : cellW
+        pdf.addImage(await cropToCell(photo, w, cellH), 'JPEG', x, y, w, cellH)
+      }
+    }
   }
 
   return pdf.output('blob')
