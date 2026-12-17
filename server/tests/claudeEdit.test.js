@@ -90,3 +90,27 @@ test('the error handler shows exposed 5xx messages but hides others', () => {
   assert.equal(hidden.code, 500)
   assert.ok(!hidden.body.error.includes('secret'))
 })
+
+test('translate sends only free-text answers and keeps safe results', async () => {
+  const capture = {}
+  const claude = createClaudeEdit({
+    model: 'm',
+    client: fakeClient(answer({ position1: 'Waiter', city: 'Алматы', hobbies: 'dancing, swimming', courses: '-' }), capture),
+  })
+  const result = await claude.translate({
+    firstName: 'Aigerim', phone: '+7700', manager: 'Dana', position1: 'oficiant', city: 'Almaty qalasy',
+    hobbies: 'tancy, plavanie', courses: '-', workStart1: '2020',
+  })
+  const sent = JSON.parse(capture.params.messages[0].content)
+  assert.deepEqual(Object.keys(sent).sort(), ['city', 'hobbies', 'position1'])
+  assert.equal(capture.params.output_config.effort, 'low')
+  // Cyrillic in the answer keeps the original; unchanged values are not returned
+  assert.deepEqual(result, { position1: 'Waiter', hobbies: 'dancing, swimming' })
+})
+
+test('translate with nothing to translate does not call Claude', async () => {
+  const capture = {}
+  const claude = createClaudeEdit({ model: 'm', client: fakeClient(answer({}), capture) })
+  assert.deepEqual(await claude.translate({ firstName: 'A', courses: '-' }), {})
+  assert.equal(capture.params, undefined)
+})

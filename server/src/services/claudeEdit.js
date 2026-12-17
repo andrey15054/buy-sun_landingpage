@@ -105,7 +105,74 @@ function createClaudeEdit({ apiKey, model, client = null, logger = null }) {
     return { explanation: String(parsed.explanation || '').slice(0, 4000), changes }
   }
 
-  return { suggest }
+  // The anketa form on the site, right before the PDF is made: answers typed
+  // in Latin letters ("oficiant", "kolledzh") become English ("Waiter",
+  // "College"). Names and contacts are never sent. Anything odd in the answer
+  // keeps the candidate's own text: the anketa must go through regardless.
+  async function translate(answers) {
+    const fields = Object.fromEntries(
+      Object.entries(answers)
+        .filter(([key, value]) => TRANSLATE_FIELDS.has(key) && typeof value === 'string' && /\p{L}/u.test(value))
+        .map(([key, value]) => [key, value.trim()]),
+    )
+    const keys = Object.keys(fields)
+    if (keys.length === 0) return {}
+
+    const response = await anthropic.beta.messages.create({
+      model,
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: {
+        effort: 'low',
+        format: {
+          type: 'json_schema',
+          schema: {
+            type: 'object',
+            properties: Object.fromEntries(keys.map((k) => [k, { type: 'string' }])),
+            required: keys,
+            additionalProperties: false,
+          },
+        },
+      },
+      system: TRANSLATE_SYSTEM,
+      messages: [{ role: 'user', content: JSON.stringify(fields) }],
+    })
+    if (response.stop_reason !== 'end_turn') return {}
+    let parsed
+    try {
+      parsed = JSON.parse(response.content.find((b) => b.type === 'text')?.text)
+    } catch {
+      return {}
+    }
+    const result = {}
+    for (const key of keys) {
+      const value = typeof parsed[key] === 'string' ? parsed[key].trim() : ''
+      if (!value || /[\u0400-\u04FF]/.test(value) || value.length > TRANSLATE_LIMIT(key)) continue
+      if (value !== fields[key]) result[key] = value
+    }
+    return result
+  }
+
+  return { suggest, translate }
 }
 
-module.exports = { createClaudeEdit, PRIVATE_FIELDS }
+// Free-text answers worth translating; names, contacts and the manager stay as typed
+const TRANSLATE_FIELDS = new Set([
+  'city', 'citizenship', 'additionalLanguage', 'institution', 'specialty',
+  'company1', 'position1', 'company2', 'position2', 'company3', 'position3',
+  'hobbies', 'courses',
+])
+// The same limits as the anketa itself (utils/validation.js)
+const TRANSLATE_LIMIT = (key) => (key === 'hobbies' || key === 'courses' ? 2000 : 300)
+
+const TRANSLATE_SYSTEM = `You translate answers from a job application form for hotel work in Turkey into English.
+Candidates are from Kazakhstan, Russia, Kyrgyzstan, Uzbekistan and nearby countries. They often type Russian, Kazakh or another language in Latin letters (e.g. "oficiant", "kolledzh", "uchilishe", "tancy, plavanie", "Almaty qalasy").
+For each field return the answer in natural English:
+- Translate words and phrases (positions, specialties, hobbies, courses, school types) into English.
+- City, country and citizenship: the usual English name (Almaty, Kazakhstan, Kyrgyzstan).
+- Company, hotel and school proper names: keep the name, translate only generic words ("kafe Romashka" -> "Romashka Cafe", "Kazakhskiy natsionalnyy universitet" -> "Kazakh National University").
+- If the answer is already correct English, return it unchanged. Keep "-" as "-".
+- Do not add information that is not in the answer. Use only Latin letters.`
+
+module.exports = { createClaudeEdit, PRIVATE_FIELDS, TRANSLATE_FIELDS }

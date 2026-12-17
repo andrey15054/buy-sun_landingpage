@@ -5,6 +5,7 @@ import PhotoField from './PhotoField'
 import { processPhoto, defaultFocus } from './photoUtils'
 import { loadPdfFonts } from './pdfFonts'
 import { buildAnketaPdf } from './anketaPdf'
+import { CYRILLIC, CYRILLIC_ALL, translateAnswers } from './anketaLatin'
 import { PHOTO_FIELDS, loadDraft, saveDraftAnswers, saveDraftPhoto, clearDraft } from './anketaDraft'
 import { sendLead, blobToDataUrl, honeypotProps, whatsappLink } from './api'
 import { CONTACTS } from './contacts'
@@ -126,6 +127,7 @@ function ResumeModal({ isOpen, onClose }) {
       format: 'Не удалось открыть этот файл. Выберите фото в формате JPG или PNG.',
       heic: 'Не удалось обработать фото HEIC. Сохраните его как JPG и загрузите снова.',
       tooLarge: 'Фото слишком большое. Выберите файл поменьше.',
+      latinOnly: 'Пишите английскими буквами: переключите клавиатуру на английский (EN). Можно латиницей — мы переведём на английский сами.',
       draftRestored: 'Мы восстановили ваши ответы с прошлого раза.',
       draftNote: 'Ответы сохраняются на этом устройстве: можно закрыть окно и вернуться позже.',
       startOver: 'Начать заново',
@@ -180,6 +182,7 @@ function ResumeModal({ isOpen, onClose }) {
       format: 'Could not open this file. Please choose a JPG or PNG photo.',
       heic: 'Could not process this HEIC photo. Save it as JPG and upload it again.',
       tooLarge: 'This photo is too large. Please choose a smaller file.',
+      latinOnly: 'Please use English letters: switch your keyboard to English (EN). Latin letters are fine, we will translate into English ourselves.',
       draftRestored: 'We restored your answers from last time.',
       draftNote: 'Your answers are saved on this device: you can close the window and come back later.',
       startOver: 'Start over',
@@ -266,8 +269,24 @@ function ResumeModal({ isOpen, onClose }) {
     setCurrentStep(1)
   }
 
+  // Russian (Cyrillic) letters never get into the anketa: the employer in
+  // Turkey reads it. They are dropped as typed, and the candidate sees why.
+  const [latinHint, setLatinHint] = useState(false)
+  const latinTimer = useRef(null)
+  const showLatinHint = () => {
+    setLatinHint(true)
+    clearTimeout(latinTimer.current)
+    latinTimer.current = setTimeout(() => setLatinHint(false), 5000)
+  }
+
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target
+    const { name, type, checked } = e.target
+    let { value } = e.target
+    e.target.setCustomValidity?.('')
+    if (type !== 'checkbox' && typeof value === 'string' && CYRILLIC.test(value)) {
+      value = value.replace(CYRILLIC_ALL, '')
+      showLatinHint()
+    }
     if (type === 'checkbox') {
       setFormData({
         ...formData,
@@ -319,13 +338,18 @@ function ResumeModal({ isOpen, onClose }) {
     setIsGenerating(true)
     
     try {
-      const pdfBlob = await buildAnketaPdf(formData)
+      // Answers typed in Latin letters become English; if that fails or takes
+      // too long, the anketa goes as the candidate wrote it
+      const translated = await translateAnswers(formData)
+      const data = { ...formData, ...translated }
+      if (Object.keys(translated).length) setFormData(data)
+      const pdfBlob = await buildAnketaPdf(data)
       const url = URL.createObjectURL(pdfBlob)
       setPdfUrl(url)
       pdfBlobRef.current = pdfBlob
 
       setCurrentStep(3)
-      submitAnketa(pdfBlob)
+      submitAnketa(pdfBlob, data)
     } catch (error) {
       console.error('Error generating PDF:', error)
       alert(t.pdfError)
@@ -336,11 +360,11 @@ function ResumeModal({ isOpen, onClose }) {
 
   // Sends answers, the PDF and the processed photos to the server, which
   // stores them and passes them to Bitrix24 and the work email
-  const submitAnketa = async (pdfBlob) => {
+  const submitAnketa = async (pdfBlob, data = formData) => {
     setSendStatus('sending')
     try {
       const answers = Object.fromEntries(
-        Object.entries(formData).filter(([key]) => !PHOTO_FIELDS.includes(key))
+        Object.entries(data).filter(([key]) => !PHOTO_FIELDS.includes(key))
       )
       const sent = await sendLead('anketa', {
         answers,
@@ -374,6 +398,14 @@ function ResumeModal({ isOpen, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     honeypotRef.current = e.target.website?.value || ''
+    // Answers restored from an older draft may still have Russian letters
+    const field = [...e.target.elements].find((el) => el.type === 'text' && CYRILLIC.test(el.value))
+    if (field) {
+      field.setCustomValidity(t.latinOnly)
+      field.reportValidity()
+      showLatinHint()
+      return
+    }
     await generatePDF()
   }
 
@@ -597,6 +629,8 @@ function ResumeModal({ isOpen, onClose }) {
                   </button>
                 )}
               </div>
+
+              {latinHint && <div className="latin-hint" role="alert">{t.latinOnly}</div>}
 
               <form className="resume-form" onSubmit={handleSubmit} ref={formRef}>
                 <h2 className="resume-form-title">Заполните резюме</h2>

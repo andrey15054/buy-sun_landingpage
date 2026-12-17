@@ -5,6 +5,7 @@ const { quickLeadSchema, callbackLeadSchema, anketaSchema } = require('../utils/
 const { logger } = require('../utils/logger')
 const { SHARE_TOKEN } = require('../utils/shareToken')
 const { downloadName, contentDisposition } = require('../utils/download')
+const { z } = require('zod')
 
 // Anketas are taken a few at a time: each one is several megabytes in memory
 // while it is checked and written to disk. The others wait their turn (their
@@ -36,7 +37,7 @@ function oneAtATime(max) {
   }
 }
 
-function leadsRouter({ config, leads, delivery }) {
+function leadsRouter({ config, leads, delivery, claude = null }) {
   const router = express.Router()
   const strict = config.isProduction
 
@@ -81,6 +82,23 @@ function leadsRouter({ config, leads, delivery }) {
       // The anketa link for the candidate's WhatsApp message and Direct
       res.status(201).json({ ok: true, share: lead.share_token })
       delivery.enqueue(lead.id) // Bitrix24 and email in the background
+    } catch (err) { next(err) }
+  })
+
+  // Answers typed in Latin letters become English before the PDF is made
+  // (services/claudeEdit.js). Without Claude, or if it fails, the form simply
+  // keeps the candidate's text: the answer is always 200.
+  const translateSchema = z.object({ answers: z.record(z.string().max(60), z.string().max(2000)) })
+  router.post('/translate', limiter(10), express.json({ limit: '40kb' }), async (req, res, next) => {
+    try {
+      const { answers } = translateSchema.parse(req.body)
+      if (!claude) return res.json({ answers: {} })
+      try {
+        res.json({ answers: await claude.translate(answers) })
+      } catch (err) {
+        logger.warn('Anketa translation failed', { status: err.status, message: err.message })
+        res.json({ answers: {} })
+      }
     } catch (err) { next(err) }
   })
 
