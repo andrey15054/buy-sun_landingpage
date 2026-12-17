@@ -33,7 +33,7 @@ function createApp({ config, prisma, storage, delivery, drive = null, claude = n
   const claudeEdit = claude || (config.claude ? createClaudeEdit({ ...config.claude, logger }) : null)
   app.use('/api', originCheck(config.allowedOrigins))
   app.use('/api/admin', adminRouter({ config, prisma, storage, leadAdmin, templates: createTemplates({ prisma }), delivery, drive, claude: claudeEdit }))
-  app.use('/api', leadsRouter({ config, leads, delivery }))
+  app.use('/api', leadsRouter({ config, leads, delivery, claude: claudeEdit }))
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))
   app.use(errorHandler)

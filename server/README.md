@@ -135,6 +135,12 @@ without phone, email and Instagram to Claude and returns suggested field
 changes. Nothing is saved until the manager applies them and saves the anketa.
 30 requests per manager per 10 minutes. Without the key the cabinet shows
 «Claude не подключён».
+The same key translates the anketa form: right before the PDF is made, the
+form sends free-text answers typed in Latin letters («oficiant», «kolledzh»)
+to `POST /api/translate` (10 per address per 15 minutes) and puts the English
+back. Names, contacts and the manager are not sent. Without the key, or if
+Claude fails, the anketa goes as typed. The form itself does not accept
+Cyrillic letters.
 
 **Retention.** `RETENTION_DAYS=365` deletes leads and their files older than a
 year, once a day. Empty keeps everything; the period is the client’s decision
